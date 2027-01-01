@@ -27,7 +27,13 @@ export function furnish(S) {
 
   // Ways out. back: through the back wall at x. side: off the end, -1 left or 1 right
   const back = (id, name, x, arrive, o = {}) => { exits[id] = { x, to: id, arrive, ...o.exit }; hs(id, name, [x, 1.45, BACK + .1], [1.6, 2.9, .5], [x + (o.dx ?? 0), -1.3], { face: AWAY, glow: [x - 1.05, x + 1.05, .03, 3.6, BACK - .8, BACK + .45], ...o }); };
-  const side = (id, name, s, arrive, o = {}) => { exits[id] = { side: s, z: .6, to: id, arrive, ...o.exit }; hs(id, name, [s * (HW - .1), 1.3, -.4], [1.5, 2.7, 2.6], [s * (HW - .9), .3], { face: s * Math.PI / 2, ...o }); };
+  // A way off the edge, with a little arrow sign beside it. sign: false leaves that out
+  const SIGNS = { shipyard: 'Shipyard', tavern: 'Tavern', beach: 'Beach', spring: 'Spring', brig: 'Brig', office: 'Office', galley: 'Galley', jungle: 'Jungle', wreck: 'Shore', volcano: 'Up', hall: 'Hall', laundry: 'Laundry', garden: 'Garden', treasury: 'Treasury', chamber: 'Down', jetty: 'Jetty', cellar: 'Cellar', square: 'Square', lighthouse: 'Lighthouse' };
+  const arrow = (text, s) => {
+    const x = s * (HW - .95), z = -1.7, w = .36 + text.length * .125, y = 1.5, t = rnd(-.06, .06); k.cyl(M.dark, .04, .055, y + .28, x, (y + .28) / 2, z - .06, 0, 0, t * .6); k.box(M.dark, w + .07, .41, .04, x, y - .205, z, .012, 0, 0, t); board(w, .35, [[text, .29]], x, y, z + .026, t, { board: '#e0c48c', ink: '#3a1c12' });
+    k.add(std('#c9a566'), new THREE.CylinderGeometry(.27, .27, .05, 3), x + s * (w / 2 + .08), y + t * s * w * .5, z, Math.PI / 2, s * Math.PI / 2, 0); block(x - .12, x + .12, z - .15, z + .05); shade(x, z, .6, .4);
+  };
+  const side = (id, name, s, arrive, o = {}) => { if (o.sign !== false && SIGNS[id]) arrow(SIGNS[id], s); exits[id] = { side: s, z: .6, to: id, arrive, ...o.exit }; hs(id, name, [s * (HW - .4), 1.3, -.4], [2.1, 2.7, 2.7], [s * (HW - .9), .3], { face: s * Math.PI / 2, ...o }); };
 
   const barrel = (x, z, s = 1, lid = true) => { k.at(x, 0, z, rnd(3), () => { k.lathe(M.oak, [[.31, 0], [.39, .28], [.41, .48], [.39, .68], [.33, .95], [.3, .95], [.3, .9]], 0, 0, 0, 24); for (const [y, r] of [[.14, .365], [.7, .395], [.9, .35]]) k.add(M.iron, new THREE.TorusGeometry(r, .016, 6, 30).rotateX(Math.PI / 2).scale(1, 2, 1), 0, y, 0); k.add(lid ? M.dark : M.near, new THREE.CircleGeometry(.32, 20).rotateX(-Math.PI / 2), 0, lid ? .9 : .84, 0); }, 0, 0, s); shade(x, z, 1.2 * s, .9 * s); };
   const crate = (x, y, z, s = .8, ry = 0) => k.at(x, y, z, ry, () => { k.box(M.near, s * .9, s * .85, s * .9, 0, .02, 0, .01); for (let i = 0; i < 4; i++) for (const q of [-1, 1]) { k.box(M.oak, s, s * .22, .04, 0, .01 + i * s * .24, q * s * .48, .012); k.box(M.oak, .04, s * .22, s, q * s * .48, .01 + i * s * .24, 0, .012); } for (const q of [-1, 1]) k.box(M.dark, .08, s * .96, .05, q * s * .42, 0, s * .5, .01); k.box(M.oak, s, .04, s, 0, s * .94, 0, .01); });
@@ -53,6 +59,10 @@ export function furnish(S) {
     for (const [x, y, w, H] of panes) pane(x, y, z - .02, w, H);
     const c = (x0 + x1) / 2, w = x1 - x0, tile = paints(M, roof, roof); k.at(c, h + .02, z - .5, 0, () => { k.box(M.dark, w + .7, .1, 2.6, 0, 0, 0, .03); for (let r = 0; r < 6; r++) for (let i = 0; i < w / .41 + 1; i++) k.box(tile[i % 2], .42, .05, .52, -w / 2 - .2 + i * .41 + (r % 2) * .16, .1 + rnd(.03), 1.1 - r * .42 + overhang - .5, .015, .12, rnd(-.06, .06), rnd(-.04, .04)); }, .32, rnd(-.03, .03));
   };
-  const done = ({ show, ...o }) => { k.flush(scene); return S.finish({ bounds: { x0: -HW + .3, x1: HW - .3, z0: -2, z1: 2.7 }, exits, show(s) { for (const [p, when] of sometimes) p.visible = !!when(s); show?.(s); }, restore(s) { this.show(s); }, ...o }); };
+  const done = ({ show, ...o }) => {
+    for (const h of hotspots) if (!exits[h.id]) { // keep the glow off the floor and the back wall
+      const [x, y, z] = h.at, [w, t, d] = h.size, g = h.glow ??= [x - w / 2, x + w / 2, y - t / 2, y + t / 2, z - d / 2, z + d / 2]; if (g[2] > -.1) g[2] = Math.max(g[2], .03); if (S.walled) g[4] = Math.max(g[4], -2.94);
+    }
+    k.flush(scene); return S.finish({ bounds: { x0: -HW + .3, x1: HW - .3, z0: -2, z1: 2.7 }, exits, show(s) { for (const [p, when] of sometimes) p.visible = !!when(s); show?.(s); }, restore(s) { this.show(s); }, ...o }); };
   return { ...S, hs, board, plaque, who, coco, bird, back, side, barrel, crate, openCrate, table, counter, stool, shelf, bottle, clutter, mug, rug, rock, rockM, campfire, torch, pane, facade, done, cream, red, exits, std };
 }

@@ -63,7 +63,7 @@ hero.onStep = () => {
 };
 // Tilly the coconut, for when that happens. And her moustache, for when that does
 const husk = new THREE.Group(), tilly = nut({ scene: husk, M: paint(), folk: [] }, { id: 'tilly', x: 0, y: 0, z: 0, r: .2, hat: 'tricorn', hatColor: '#5b3a63', iris: '#4f9a55', hair: '#a63c16' }); husk.visible = false; let nutFor = 0, rolled = 0;
-const tash = new THREE.Group(), tashM = new THREE.MeshStandardMaterial({ color: '#120c0e', roughness: .9 }); for (const s of [-1, 1]) for (const [x, y, r] of [[.022, -.052, .02], [.05, -.056, .016], [.074, -.045, .011], [.088, -.03, .007]]) { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 8).scale(1.3, 1, .8), tashM); m.position.set(s * x, y, .15 - x * .5); tash.add(m); } hero.head.add(tash);
+const tash = new THREE.Group(), tashM = new THREE.MeshStandardMaterial({ color: '#120c0e', roughness: .9 }); for (const s of [-1, 1]) for (const [x, y, r] of [[.022, -.052, .02], [.05, -.056, .016], [.074, -.045, .011], [.088, -.03, .007]]) { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 8).scale(1.3, 1, .8), tashM); m.position.set(s * x, y, .15 - x * .5); tash.add(m); } tash.position.set(0, .172, .012); tash.scale.setScalar(1.15); hero.head.add(tash);
 const blob = room.shade(0, 0, .95, .8, .7);
 
 // Soft stage light that keeps the hero readable

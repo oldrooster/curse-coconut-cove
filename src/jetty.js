@@ -21,7 +21,7 @@ export function buildJetty() {
 
   /* ---------- Signpost ---------- */
   k.box(M.oak, .15, 3, .15, -7.15, -.1, -1.95, .03, 0, 0, .05);
-  const arrow = (text, y, side, tilt, w = 1.25) => { const x = -7.2 + side * .22; k.box(M.dark, w + .06, .36, .05, x, y - .18, -1.85, .015, 0, 0, tilt); board(w, .3, [[text, .25]], x, y, -1.818, tilt); k.add(M.dark, new THREE.CylinderGeometry(.24, .24, .05, 3), x + side * (w / 2 + .07), y + side * tilt * w * .55, -1.85, Math.PI / 2, side * -Math.PI / 2, 0); };
+  const arrow = (text, y, side, tilt, w = 1.25) => { const x = -7.2 + side * .22; k.box(M.dark, w + .06, .36, .05, x, y - .18, -1.85, .015, 0, 0, tilt); board(w, .3, [[text, .25]], x, y, -1.818, tilt); k.add(M.dark, new THREE.CylinderGeometry(.24, .24, .05, 3), x + side * (w / 2 + .07), y + side * tilt * w * .55, -1.85, Math.PI / 2, side * Math.PI / 2, 0); };
   arrow('Town', 2.6, 1, .06); arrow('Sharks', 2.14, -1, .05); arrow('Home, if you must', 1.68, -1, -.07, 1.5);
   block(-7.4, -6.9, -2.3, -1.7); shade(-7.15, -1.9, 1.1, .7);
   hotspots.push({ id: 'signpost', name: 'Signpost', at: [-7.15, 2, -1.9], size: [1.9, 1.7, .4], stand: [-6.7, -1.1], face: -2.6, glow: [-8.4, -6.1, .1, 3.05, -2.1, -1.7] });

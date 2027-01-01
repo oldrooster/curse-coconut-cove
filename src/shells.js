@@ -23,7 +23,7 @@ export function createVault(HW, { tint = '#6d6a6c', brick = false, holes = [], r
   for (let z = -2.4; z < 5; z += 1.15) k.box(S.M.near, 26, .006, .025, 0, 0, z, .002);
   for (let z = -2.4, r = 0; z < 5; z += 1.15, r++) for (let x = -HW + (r % 2) * .7; x < HW; x += 1.4) k.box(S.M.near, .025, .006, 1.13, x + rnd(-.1, .1), 0, z + .57, .002);
   scene.fog = new THREE.FogExp2('#04060a', .03);
-  return { ...greenery(S), wallM, rib };
+  return { ...greenery(S), wallM, rib, walled: true };
 }
 
 // Night on the waterfront: painted sky, moving sea, and a deck of planks that ends at the back. SEA is the height of the water
@@ -72,7 +72,7 @@ export function createInside(HW, { tint = '#6a4a34', holes = [], light = ['#ffc8
   const S = createStage(HW), { scene } = S, paper = T.planks(HW * 2, TOP, tint), sidePaper = T.planks(8, TOP, side); paper.wrapS = THREE.RepeatWrapping;
   S.shell({ holes: holes.map(x => [x, S.doorHole()]), paper, sidePaper }); scene.background = new THREE.Color('#0d070a'); scene.fog = new THREE.FogExp2('#1a0c12', .016);
   const d = T.floor(); d.wrapS = d.wrapT = THREE.RepeatWrapping; d.repeat.set(2.4, 1.2); S.ground(new THREE.MeshStandardMaterial({ map: d, bumpMap: d, bumpScale: 1.5, color: new THREE.Color('#e0b890').multiplyScalar(1.5), roughness: .75 }));
-  scene.add(new THREE.HemisphereLight(...light)); const fill = new THREE.DirectionalLight('#ffd2a0', .9); fill.position.set(-3, 6, 8); scene.add(fill); return greenery(S);
+  scene.add(new THREE.HemisphereLight(...light)); const fill = new THREE.DirectionalLight('#ffd2a0', .9); fill.position.set(-3, 6, 8); scene.add(fill); return { ...greenery(S), walled: true };
 }
 
 // Palms, bushes, mooring posts and lanterns, for any kind of place
