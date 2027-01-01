@@ -1,0 +1,35 @@
+# Testing
+
+    npm install                       # once
+    npx playwright install chromium   # once, unless a browser is already there (it is in Claude Code's cloud)
+    npm test
+
+`tests/check.mjs` runs several browsers side by side, in about 25 seconds. Name some to run only those: `npm test -- mouse menus`.
+
+- **rules**: true of any game made with this. Every object can be reached, has something written for it, and has a unique id in its room; exits match up;
+  items have icons; the speed option works and is remembered.
+- **title**: Begin and Continue, in the game as players get it. **sideways**: a phone held sideways, where touches must land on what is drawn.
+- **mouse** and **touch**: this game from start to finish. Rewrite `play()` when the puzzles change. When it grows long, split it in two halves that run at once.
+- **menus**: options, saving, loading, restarting, and mending a save that lost an item. **wander**: the puzzle in the wrong order, and the hints.
+
+`npm run shots` saves pictures of every room, plain and glowing, to `shots/`. Look at them: the tests can't tell whether a room is ugly.
+
+## Playing by script
+
+Add `#debug` to the address and the game stops running by itself and offers `window.game`. Move time with `game.step(1/30)`, draw with `game.draw()`.
+`tests/harness.mjs` wraps this:
+
+    import { open } from './harness.mjs';
+    const g = await open({ touch: true, width: 390, height: 780 });
+    await g.verb('barrel', 'use');           // hold, slide to a verb, let go
+    await g.use('herring', 'pelican');      // drag from the satchel
+    console.log(await g.said(), await g.state());   // everything said since last asked
+    await g.shot('shots/now.png'); await g.close();
+
+`open({ live: true })` runs the ordinary loop instead, and stops at the title: `await g.press('#start')`.
+
+To jump ahead, set the story and walk in: `game.story.restore({ ...game.story.state(), met: true, fed: true }); game.enter('jetty')`.
+
+## What it can't tell you
+
+The test browser draws in software. It has missed things that only showed on real graphics chips and phones, so try a real phone after changing shaders or touch handling.

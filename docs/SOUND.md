@@ -1,0 +1,44 @@
+# Sound
+
+`src/sounds.js` lists every sound, its files and how loud it is. `src/audio.js` plays them. Browsers allow no sound until the first press, so nothing plays before that.
+
+## Using it
+
+- **When a puzzle does something:** `play('door', { x: 5.5, delay: .5 })` in `effects` in `game.js`. `x` is where it is in the room; leave it out for sounds that aren't anywhere.
+- **A room's background**, passed to `finish()`:
+
+      floor: 'wood',                       // names her footsteps
+      carpets: [[-3.4, 3.2, -.9, 2]],      // x0, x1, z0, z1 where they go soft
+      sounds: [{ name: 'waves' }, { name: 'parrot', x: -6.5, reach: 3, every: 8 }],
+
+  Without `every`, a sound loops. It grows as she walks towards its `x`, and is at half strength `reach` metres away. A sound with no `x` is the same everywhere.
+- **A second tune:** `MUSIC.tunes` in `sounds.js`. A room asks for one with `music: 'name'`. `sound.hushMusic(seconds)` clears the air before something dramatic.
+- **Music** plays once, fades, and rests for 20 seconds before returning, so it doesn't grate. `chill()` muffles it.
+- Footsteps follow her feet, so they keep time at any walking speed.
+
+## Adding a sound
+
+1. Make it (below), trim the silence off, and save it as a mono 64 kbps MP3 in `assets/sounds/`. Peak around 0.7; quiet it in `sounds.js`, not in the file.
+2. Add a line to `src/sounds.js`. `npm test` checks that the file exists.
+3. For a loop, blend the end into the start, then repeat the first 0.4 seconds at the end of the file. `loop` is the length without that extra piece.
+   The player loops from 0.2 seconds in, which hides the gap MP3s add at each end.
+
+## Making them, cheaply
+
+The jetty cost 160 ElevenLabs credits (waves, pelican, thunder) and one $0.04 music clip. The footsteps, door, lock, knock, stone and pickup came with the scaffold.
+Make each sound once, short, and let the code vary it: one three-second recording of footsteps was cut into four, and loops are ten seconds.
+Every sound listed in `sounds.js` is downloaded by every player, so take out any that nothing uses.
+
+**Effects: ElevenLabs**, `POST /v1/sound-generation`, model `eleven_text_to_sound_v3`, 10 credits a second. Always set `duration_seconds`. `prompt_influence` 0.5.
+Say what it is made of, how close it is, and "no music":
+
+- "Gentle small sea waves lapping steadily against a wooden jetty at night, soft water slaps and a faint creak of rope, close, constant, no music, no birds" (10 s)
+- "One short comical grumpy pelican croak followed by a wet gulp, cartoon, close and dry, no music" (2 s)
+- "Single distant ominous roll of thunder over the sea, low and soft, comedic timing, no rain, no music" (4 s)
+- "Four slow separate footsteps of small leather boots on old wooden floorboards, close and dry, evenly spaced with silence between each step, faint creak, no music" (3 s)
+
+**Music: Gemini**, `lyria-3-clip-preview:generateContent` with `responseModalities: ["AUDIO"]`. Thirty seconds, about $0.04:
+
+> Instrumental background music for a whimsical Caribbean pirate comedy adventure game, moonlit harbour at night. Laid-back reggae-tinged calypso groove: marimba and steel pan carry a sly, catchy, slightly mischievous melody in a minor key, nylon guitar offbeats, round upright bass, soft shaker and light hand percussion, a hint of accordion. 92 BPM. Warm, playful, mysterious, lots of space. Steady level throughout, no big intro, no climax, no ending, no vocals.
+
+Claude can't hear. It can check timing, loudness and spectrograms, but asking a model to describe short effects proved unreliable, so a person should listen to anything new.
