@@ -44,12 +44,12 @@ export async function open({ touch = false, width = 1280, height = 720, live = f
     move: (x, y) => touch ? finger('touchMove', x, y) : page.mouse.move(x, y),
     up: () => touch ? finger('touchEnd') : page.mouse.up(),
     // With #debug the game only moves when told to. This plays n frames at 30 a second, as fast as it can
-    // Then on until everyone has finished talking
-    sim: (n = 300) => page.evaluate(n => { for (let i = 0; i < n; i++) game.step(1 / 30); for (let i = 0; i < 6000 && (game.queue.length || game.trip); i++) game.step(1 / 30); }, n),
+    // Then on until everyone has finished talking, or asks her something
+    sim: (n = 300) => page.evaluate(n => { for (let i = 0; i < n; i++) game.step(1 / 30); for (let i = 0; i < 9000 && (game.queue.length || game.trip) && !game.asking; i++) game.step(1 / 30); }, n),
     // Everything said since it was last asked
     said: () => page.evaluate(() => game.log.splice(0).join(' ')),
     line: () => page.evaluate(() => document.getElementById('line').textContent),
-    state: () => page.evaluate(() => ({ ...game.snapshot(), held: game.ui.held, satchel: game.ui.open, menu: game.menu.open })),
+    state: () => page.evaluate(() => ({ ...game.snapshot(), items: [...game.ui.items], held: game.ui.held, satchel: game.ui.open, menu: game.menu.open })),
     async centre(sel) { const at = page.locator(sel); await at.evaluate(e => e.scrollIntoView({ block: 'nearest' }), null, { timeout: 5000 }); const r = await at.boundingBox(); return [r.x + r.width / 2, r.y + r.height / 2]; },
     async press(sel) { await g.down(...await g.centre(sel)); await g.up(); await g.wait(60); },
     // Where an object is on screen, walking towards it until it can be seen
@@ -64,6 +64,10 @@ export async function open({ touch = false, width = 1280, height = 720, live = f
     },
     async tap(id) { await g.down(...await g.find(id)); await g.up(); await g.said(); await g.sim(); return g.said(); },
     async verb(id, verb) { await g.down(...await g.find(id)); await g.wait(520); await g.move(...await g.centre(`#coin [data-verb=${verb}]`)); await g.up(); await g.said(); await g.sim(); return g.said(); },
+    // Choose what to say, by a few of its words
+    async pick(words) { const i = await page.evaluate(w => [...document.querySelectorAll('#ask button')].findIndex(b => new RegExp(w).test(b.textContent)), words.source); if (i < 0) throw new Error(`nothing like ${words} to say. There is: ${await page.evaluate(() => [...document.querySelectorAll('#ask button')].map(b => b.textContent).join(' | '))}`); await g.wait(280); await g.press(`#ask button >> nth=${i}`); await g.sim(30); return g.said(); },
+    // Use one item on another, in the satchel
+    async mix(a, b) { await page.waitForFunction(() => !document.querySelector('.fly')); for (const i of [a, b]) { if (!(await g.state()).satchel) await g.press('#bag'); await g.press(`#slots [data-id=${i}]`); } await g.sim(); return g.said(); },
     // Drag an item out of the satchel onto an object
     async use(item, id) {
       const to = await g.find(id); await page.waitForFunction(() => !document.querySelector('.fly')); if (!(await g.state()).satchel) await g.press('#bag');

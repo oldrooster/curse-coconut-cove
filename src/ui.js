@@ -1,8 +1,8 @@
 // Everything drawn over the room: verb coin, inventory, highlight button, labels and spoken lines.
-import { ITEMS } from './story.js';
+import { ITEMS, VOICES } from './story.js';
 
 const $ = id => document.getElementById(id);
-const icon = n => new URL(`../assets/icons/${n}.png`, import.meta.url).href;
+const icon = n => new URL(`../assets/icons/${ITEMS[n]?.icon ?? n}.png`, import.meta.url).href;
 const HOLD = 380, SLOP = 14;
 
 // Buttons act as the finger lifts: browsers can swallow the click that follows a swipe. A click on its own is the keyboard.
@@ -19,6 +19,7 @@ export class UI {
   // onDrag(point, raised) and onDrop(point, raised): an item is over, or let go over, the room.  onLand(): an item reached the satchel.
   constructor({ onVerb, onItem, onDrag, onDrop, onLand }) {
     Object.assign(this, { onVerb, onItem, onDrag, onDrop, onLand });
+    onTap($('card'), () => this.shut?.());
     this.items = []; this.flying = new Set(); this.held = null; this.target = null; this.lit = false;
 
     this.verbs = [...document.querySelectorAll('#coin button')];
@@ -178,11 +179,24 @@ export class UI {
     l.textContent = this.held ? `Use ${ITEMS[this.held].name} with ${h.name}` : h.name;
     l.style.transform = `translate(${Math.min(e.clientX + 18, innerWidth - l.offsetWidth - 12)}px,${Math.max(8, e.clientY - up)}px)`;
   }
-  // who: whose voice it is, if not hers. A class of that name colours it
-  line(text, who = '') { const el = $('line'); if (text) { el.textContent = text; el.className = who; } el.classList.toggle('on', !!text); }
+  // who: whose voice it is, if not hers. Names and colours are VOICES in story.js
+  line(text, who = '') {
+    const el = $('line'), v = VOICES[who];
+    if (text) { el.textContent = text; el.style.color = v?.[1] ?? ''; if (v) { const b = document.createElement('b'); b.textContent = v[0]; el.prepend(b); } }
+    el.classList.toggle('on', !!text);
+  }
+  // Things she could say. pick(n) gets the one chosen. Nothing at all puts the list away
+  choices(list, pick) {
+    const c = $('ask'); c.hidden = !list; if (list) $('hint').classList.add('off'); c.replaceChildren(); if (!list) return;
+    this.label(null); this.closeCoin(); this.showBag(false); const from = performance.now();
+    list.forEach((l, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = l; onTap(b, () => { if (performance.now() - from > 250) pick(i); }); c.append(b); });
+    c.scrollTop = 0;
+  }
+  // The name of an act, across the screen for a few seconds
+  title(act, name) { const e = $('act'); e.replaceChildren(...[act, name].map((t, i) => Object.assign(document.createElement(i ? 'h2' : 'p'), { textContent: t }))); e.hidden = true; void e.offsetWidth; e.hidden = false; clearTimeout(this.act); this.act = setTimeout(() => { e.hidden = true; }, 5200); }
   // A picture held up to the whole screen until it is pressed
   card(src, alt, then) {
     const c = $('card'), im = c.querySelector('img'); im.src = src; im.alt = alt; c.hidden = false; const t = performance.now(); this.label(null); this.closeCoin();
-    c.onclick = () => { if (performance.now() - t < 500) return; c.hidden = true; c.onclick = null; then?.(); };
+    this.shut = () => { if (performance.now() - t < 500) return; c.hidden = true; this.shut = null; then?.(); };
   }
 }

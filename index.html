@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Curse of Coconut Cove</title>
 <link rel="icon" type="image/png" href="assets/icons/coconut.png">
-<meta name="description" content="A whimsical 3D point-and-click pirate comedy. Tilly Bilgewater wants to be a pirate. Captain Blackgristle wants everyone to be a coconut. Opening scene, playable with a mouse or on a phone.">
+<meta name="description" content="A whimsical 3D point-and-click pirate comedy. Tilly Bilgewater wants to be a pirate. Captain Blackgristle wants everyone to be a coconut. Three acts on three islands, playable with a mouse or on a phone.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&display=swap">
 <style>
@@ -33,7 +33,11 @@ canvas.hot{cursor:pointer}
 #emblem{width:clamp(74px,11vw,116px);margin:0 auto -4px;display:block}
 #veil p{margin:0;font-style:italic;color:#b9ab8c}
 #line.on~#hint{opacity:0}
-#line.coconut{color:#f0b473}#line.gristle{color:#a6e88a}
+#line b{display:block;font:400 .72em/1.1 "Pirata One",serif;letter-spacing:.03em;opacity:.85}
+#ask{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(660px,calc(100vw - 24px));max-height:62dvh;overflow-y:auto;padding:7px;border-radius:12px;background:linear-gradient(#2a1c14f0,#150e0af0);box-shadow:0 0 0 2px #8d6a35,0 0 0 4px #17100a,0 10px 28px #000b;touch-action:pan-y}
+#ask button{display:block;width:100%;padding:8px 14px;border-radius:8px;text-align:left;line-height:1.22;color:#f3dcae;font-size:calc(20px*var(--text,1));touch-action:pan-y}#ask button+button{margin-top:1px}#ask button:hover{background:#5b402699;color:#fff0cd}
+#act{position:fixed;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none;animation:act 5.2s ease-in-out both}#act p{margin:0;font-style:italic;font-size:26px;text-shadow:0 2px 8px #000}#act h2{margin:0;font:400 clamp(44px,8vw,92px)/1 "Pirata One",serif;color:#ffcf6b;text-shadow:0 3px 0 #7a2d1b,0 6px 0 #1b0d14,0 8px 26px #000;transform:rotate(-2deg)}
+@keyframes act{0%,100%{opacity:0}18%,78%{opacity:1}}
 #veil button{display:block;margin:.35em auto 0;padding:.35em 1.4em;border-radius:10px;font-size:24px;color:#f3dcae;box-shadow:0 0 0 1px #6b502c}
 #veil button:hover{background:#5b402699}#veil small{display:block;margin-top:1.6em;color:#b3a587;font-size:16px}
 #card{position:fixed;inset:0;width:100%;background:#04060af5;display:grid;place-content:center;cursor:pointer;animation:rise 1.6s ease-out}
@@ -112,6 +116,8 @@ canvas.hot{cursor:pointer}
 <canvas id="view" tabindex="0" aria-label="The game. Use the left and right arrow keys to walk."></canvas>
 <div id="label"></div>
 <div id="line" role="status"></div>
+<div id="ask" role="group" aria-label="What to say" hidden></div>
+<div id="act" hidden></div>
 <div id="hint"><span class="mouse">Click to walk or look. Hold the button down on an object for more to do.</span><span class="touch">Tap to walk or look. Press and hold an object for more to do.</span></div>
 <div id="left" class="tools">
   <button id="bag" type="button" aria-expanded="false" aria-controls="tray" aria-label="Satchel" title="Satchel (I)"><svg viewBox="0 0 24 24"><path d="M4 9h16l-1 11H5zM8 9V7a4 4 0 0 1 8 0v2M4.500 13c4 3 11 3 15 0"/><path d="M12 13.500v3"/></svg></button>
@@ -146,7 +152,7 @@ canvas.hot{cursor:pointer}
 <button id="card" type="button" hidden><img alt=""></button>
 <div id="fade"></div>
 <div id="end" hidden><h2></h2><p></p><button type="button">Begin again</button></div>
-<div id="veil"><img id="emblem" src="assets/icons/coconut.png" alt=""><h1><span>Curse of</span>Coconut Cove</h1><p id="status">Bailing out the boat…</p><div id="begin" hidden><button id="carryOn" type="button">Continue</button><button id="start" type="button">Begin</button><small>Act One, scene one. Best with headphones, and possibly a parrot.</small></div></div>
+<div id="veil"><img id="emblem" src="assets/icons/coconut.png" alt=""><h1><span>Curse of</span>Coconut Cove</h1><p id="status">Bailing out the boat…</p><div id="begin" hidden><button id="carryOn" type="button">Continue</button><button id="start" type="button">Begin</button><small>Three acts, three islands. Best with headphones, and possibly a parrot.</small></div></div>
 <script type="module">
 import('./src/main.js').catch(e => {
   console.error(e);

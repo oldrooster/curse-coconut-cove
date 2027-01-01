@@ -24,7 +24,7 @@ export function canvasTex(w, h, draw, { srgb = true, repeat } = {}) {
 // Painted source images, and the lettering used on signs. Everything else is drawn by the functions below.
 const art = {};
 export const loadArt = () => Promise.all([
-  ...['floor', 'sky', 'poster'].map(async n => { const im = art[n] = new Image(); im.src = new URL(`../assets/${n}.jpg`, import.meta.url); await im.decode(); }),
+  ...['floor', 'sky', 'dusk', 'storm', 'poster'].map(async n => { const im = art[n] = new Image(); im.src = new URL(`../assets/${n}.jpg`, import.meta.url); await im.decode(); }),
   document.fonts.load('40px "Pirata One"').catch(() => {}), // without it, signs are in Georgia
 ]);
 export const picture = n => canvasTex(art[n].naturalWidth, art[n].naturalHeight, g => g.drawImage(art[n], 0, 0));
@@ -163,4 +163,13 @@ export const frond = () => canvasTex(256, 768, (g, w, h) => {
 export const husk = () => canvasTex(256, 256, (g, w, h) => {
   g.fillStyle = '#7a4a28'; g.fillRect(0, 0, w, h); for (let i = 0; i < 30; i++) blotch(g, rnd(w), rnd(h), rnd(14, 60), rnd() < .5 ? '40,20,10' : '190,125,70', .3);
   for (let i = 0; i < 620; i++) { const x = rnd(w), y = rnd(h); g.strokeStyle = rnd() < .5 ? `rgba(40,20,10,${rnd(.2, .7)})` : `rgba(214,150,92,${rnd(.15, .6)})`; g.lineWidth = rnd(.6, 1.8); g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + rnd(-5, 5), y + 9, x + rnd(-8, 8), y + rnd(12, 26)); g.stroke(); }
+}, { repeat: true });
+
+// What is underfoot out of doors: 'sand', 'grass', 'ash' or 'cobbles'
+export const ground = kind => canvasTex(1024, 1024, (g, w, h) => {
+  const [base, lo, hi] = { sand: ['#d8b27c', '150,100,70', '255,232,180'], grass: ['#4d6a3a', '24,44,34', '150,170,84'], cobbles: ['#3a3040', '20,16,26', '120,104,120'], ash: ['#4a3c48', '24,16,26', '150,90,80'] }[kind];
+  const wrapped = (x, y, r, c, a) => { for (const i of [-w, 0, w]) for (const j of [-h, 0, h]) if (x + i + r > 0 && x + i - r < w && y + j + r > 0 && y + j - r < h) blotch(g, x + i, y + j, r, c, a); };
+  g.fillStyle = base; g.fillRect(0, 0, w, h); for (let i = 0; i < 90; i++) wrapped(rnd(w), rnd(h), rnd(40, 170), rnd() < .5 ? lo : hi, .16);
+  if (kind === 'cobbles') for (let r = 0; r < 16; r++) for (let c = 0; c < 12; c++) for (const wrap of [0, w]) { const s = Math.sin(r * 91.7 + c * 37.3) * .5 + .5, x = (c + (r % 2) * .5) * w / 12 - (wrap && c > 5 ? wrap : 0), y = r * 64; g.fillStyle = `hsl(${268 + s * 40} ${10 + s * 8}% ${34 + s * 16}%)`; g.beginPath(); g.roundRect(x + 4, y + 4, w / 12 - 8, 55, 20); g.fill(); g.fillStyle = 'rgba(255,240,230,.10)'; g.beginPath(); g.roundRect(x + 12, y + 8, w / 12 - 30, 16, 8); g.fill(); }
+  else for (let i = 0; i < 2600; i++) { const x = rnd(w), y = rnd(h), l = kind === 'grass' ? rnd(8, 26) : rnd(2, 7); g.strokeStyle = `rgba(${rnd() < .5 ? lo : hi},${rnd(.15, .5)})`; g.lineWidth = rnd(1, 3); g.beginPath(); g.moveTo(x, y); g.lineTo(x + rnd(-6, 6), y - l); g.stroke(); }
 }, { repeat: true });

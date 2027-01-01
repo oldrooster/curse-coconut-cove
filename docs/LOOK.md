@@ -34,7 +34,7 @@ Changing three.js versions has shifted bloom and shadows before. Compare `npm ru
 
 Painted in code in `textures.js` where possible: wood, boards, stone, signs, palm leaves, coconut husk.
 
-Generated with Gemini (`gemini-3.1-flash-image`) where a painter's hand matters. Three images so far: `sky.jpg`, the captain on `poster.jpg`, and one sheet of eight icons.
+Generated with Gemini (`gemini-3.1-flash-image`) where a painter's hand matters. Eleven images so far: three skies (`sky.jpg`, `dusk.jpg`, `storm.jpg`), the captain on `poster.jpg`, three full-screen cards (`map.jpg`, `cursed.jpg`, `ending.jpg`), and four sheets of icons.
 (`floor.jpg` came with the scaffold.) To add a picture, put it in `assets/` as a JPEG and add its name to `loadArt` in `textures.js`.
 
 Every prompt began with the same style, so that they match:

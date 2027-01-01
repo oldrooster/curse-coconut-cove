@@ -2,7 +2,9 @@
 // harbour office, lost property, town gate.
 import * as THREE from 'three';
 import * as T from './textures.js';
-import { std, BACK } from './stage.js';
+import { std } from './stage.js';
+import { person, nut as coconut } from './people.js';
+import { MUNGO } from './town.js';
 import { createShore, SEA } from './shells.js';
 
 const { rnd } = T, { damp, clamp } = THREE.MathUtils, AWAY = Math.PI;
@@ -142,16 +144,22 @@ export function buildJetty() {
   // Something dark and leafy, close to the camera at each end
   const fore = new THREE.Group(), fm = new THREE.MeshStandardMaterial({ map: S.leafM.map, alphaTest: .45, side: THREE.DoubleSide, color: '#05060c' });
   for (const [x, y, r, s] of [[-9.1, 4.6, -2.2, 1], [-9.3, 4.9, -2.7, 1], [-8.8, 5, -1.9, 1], [9.2, 4.8, 2.3, 1], [9.1, 5, 1.9, 1], [9.4, 4.6, 2.8, 1]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(.95, 2.7).translate(0, 1.35, 0), fm); m.position.set(x, y, 3.6); m.rotation.z = r; fore.add(m); } scene.add(fore);
+  // The epilogue: Pym with arms, the others with teeth, and somebody new holding down the paperwork
+  const home = s => s.won, folk = [person(S, { id: 'coconut', x: .32, z: F - .55, y: .06, h: 1.04, coat: '#22305c', hair: '#e8e4da', tash: 1.3, hat: 'cap', hatColor: '#22305c', arms: 'counter', iris: '#5d6f3a' }), coconut(S, { id: 'gristle', x: .88, y: TOP, z: F + .24, r: .17, hat: 'bicorne', hatColor: '#26303a', beard: true, tash: true, hair: '#14101a', angry: true, iris: '#a8d84a' })];
+  const guest = (o, side) => { folk.push(person(S, o)); hotspots.push({ id: o.spot, name: o.name, small: true, when: home, at: [o.x, 1, o.z], size: [.85, 2, .7], stand: [o.x + side, -1], face: side < 0 ? 2.4 : -2.4, glow: [o.x - .5, o.x + .5, .03, 2.5, o.z - .4, o.z + .5] }); };
+  guest({ id: 'dentist', spot: 'pullman', name: 'Dr Pullman', x: -6.2, z: -1.85, coat: '#3a7a8a', hair: '#8a7a6a', tash: 1.2, glasses: true, h: .96 }, 1); guest({ id: 'baker', spot: 'mrcrumb', name: 'Mr Crumb', x: 6.95, z: -1.7, coat: '#d8cfc0', apron: '#f4efe4', hat: 'chef', hatColor: '#f4efe4', hair: '#8a5a3a', tash: 1, belly: .09, wide: 1.2, arms: 'hips' }, -1); guest({ ...MUNGO, spot: 'mungohome', x: 4.75, z: -2 }, -.9);
+  hotspots.push({ id: 'gristlenut', name: 'Paperweight', small: true, when: home, at: [.88, TOP + .25, F + .24], size: [.42, .55, .4], stand: [1.4, -1.4], face: -2.7, glow: [.65, 1.1, TOP + .004, TOP + .6, F, F + .5] });
   k.flush(scene);
 
   let gulp = 0, hop = 0, thud = 0, chew = 0, blink = 2;
   return finish({
-    bounds: { x0: -7.9, x1: 7.9, z0: -2.1, z1: 2.7 }, exits: {}, foreground: fore,
+    bounds: { x0: -7.9, x1: 7.9, z0: -2.1, z1: 2.7 }, exits: { gate: { x: GX, to: 'square', arrive: 'jetty', path: [[GX, -2], [GX, -3.5]], from: [GX, -3.3], into: [GX - .3, -1.3] } }, foreground: fore,
     floor: 'wood', sounds: [{ name: 'waves' }],
     hop() { hop = 1; }, feed() { gulp = 2.2; }, stamp() { thud = 1.3; },
-    show({ fed, met, stamped, gate: open }) { if (gulp <= 1.2) handle.visible = !fed; paper.visible = met && !stamped; gate.want = open ? 1 : 0; },
+    show({ fed, met, stamped, gate: open, won }) { for (const f of folk) f.visible = !!won; nut.visible = !won; if (gulp <= 1.2) handle.visible = !fed; paper.visible = met && !stamped; gate.want = open ? 1 : 0; },
     restore(s) { gulp = hop = thud = chew = 0; this.show(s); handle.visible = !s.fed; gate.now = gate.want; },
     update(t, dt, hero) {
+      for (const f of folk) f.update(t, dt, hero);
       gate.now = damp(gate.now, gate.want, 1.7, dt); leaf.rotation.y = gate.now * 1.45;
       boat.position.y = SEA + .4 + Math.sin(t * .9) * .035; boat.rotation.z = .24 + Math.sin(t * .7) * .025; boat.rotation.x = .1 + Math.sin(t * 1.1) * .03; spurt.scale.set(1, .8 + .3 * Math.sin(t * 9) * Math.sin(t * 5.3), 1);
       // The pelican watches her. Fed, it opens wide, drops the stamp, and swallows

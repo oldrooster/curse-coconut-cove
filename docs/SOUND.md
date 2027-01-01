@@ -26,9 +26,9 @@
 
 ## Making them, cheaply
 
-The jetty cost 160 ElevenLabs credits (waves, pelican, thunder) and one $0.04 music clip. The footsteps, door, lock, knock, stone and pickup came with the scaffold.
+The jetty cost 160 ElevenLabs credits (waves, pelican, thunder) and one $0.04 music clip. The full game added five effects (250 credits) and three longer tunes. Everything else came from Blackwood Manor.
 Make each sound once, short, and let the code vary it: one three-second recording of footsteps was cut into four, and loops are ten seconds.
-Every sound listed in `sounds.js` is downloaded by every player, so take out any that nothing uses.
+Every effect listed in `sounds.js` is downloaded by every player, so take out any that nothing uses. Tunes are fetched only when a room asks for them.
 
 **Effects: ElevenLabs**, `POST /v1/sound-generation`, model `eleven_text_to_sound_v3`, 10 credits a second. Always set `duration_seconds`. `prompt_influence` 0.5.
 Say what it is made of, how close it is, and "no music":
@@ -38,8 +38,19 @@ Say what it is made of, how close it is, and "no music":
 - "Single distant ominous roll of thunder over the sea, low and soft, comedic timing, no rain, no music" (4 s)
 - "Four slow separate footsteps of small leather boots on old wooden floorboards, close and dry, evenly spaced with silence between each step, faint creak, no music" (3 s)
 
+- "Tropical jungle at dusk, steady crickets, distant soft tree frogs and an occasional far bird, calm constant ambience, no music" (10 s)
+- "Small crowded pirate tavern, low steady murmur of happy voices and occasional clinking mugs, constant ambience, no words, no music" (10 s)
+- "Cartoon magic curse: short sparkling whoosh ending in a hollow coconut pop, no music" (2 s)
+- "Single hollow coconut knock, comedic woodblock bonk, dry and close, no music" (1 s)
+
 **Music: Gemini**, `lyria-3-clip-preview:generateContent` with `responseModalities: ["AUDIO"]`. Thirty seconds, about $0.04:
 
 > Instrumental background music for a whimsical Caribbean pirate comedy adventure game, moonlit harbour at night. Laid-back reggae-tinged calypso groove: marimba and steel pan carry a sly, catchy, slightly mischievous melody in a minor key, nylon guitar offbeats, round upright bass, soft shaker and light hand percussion, a hint of accordion. 92 BPM. Warm, playful, mysterious, lots of space. Steady level throughout, no big intro, no climax, no ending, no vocals.
+
+Longer tunes, two to three minutes with a proper ending, come from `lyria-3-pro-preview` in the same way. They need no loop, only the rest between. Each prompt began "Instrumental for a whimsical pirate comedy adventure game" and ended "Steady level throughout, clear ending, no vocals, no singing":
+
+- tavern: a jolly wonky sea-shanty reel, accordion, fiddle, tin whistle, banjo, stomping, out-of-tune piano, 112 BPM
+- isle: marimba, kalimba, pizzicato strings, bamboo flute, a melody that keeps hesitating and changing its mind, 88 BPM
+- rock: comic menace, tiptoeing bassoon, pompous tuba march, harpsichord, pizzicato strings, distant timpani, 100 BPM
 
 Claude can't hear. It can check timing, loudness and spectrograms, but asking a model to describe short effects proved unreliable, so a person should listen to anything new.

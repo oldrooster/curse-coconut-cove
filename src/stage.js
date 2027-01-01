@@ -12,7 +12,7 @@ THREE.ShaderChunk.opaque_fragment = `if (!(outgoingLight.r + outgoingLight.g + o
 ${THREE.ShaderChunk.opaque_fragment}`;
 
 // Paints the shared materials, so that every room can start from a known seed
-export const paint = () => { shared ??= materials(); };
+export const paint = () => shared ??= materials();
 
 export const std = (color, o = {}) => {
   const { grain, noCast, ...p } = o;
@@ -71,7 +71,7 @@ export function createStage(HW) {
   scene.background = new THREE.Color('#05070c'); scene.fog = new THREE.FogExp2('#0a121e', .018);
   const time = { value: 0 }, chill = { value: 0 }, px = { value: 1000 };
   const flames = []; // [x, y, z, size]
-  const obstacles = [], hotspots = [];
+  const obstacles = [], hotspots = [], folk = []; // folk: the people in the room, who move by themselves
   const block = (x0, x1, z0, z1) => obstacles.push([x0, x1, z0, z1]);
   const wp = V();
   const flame = (x, y, z, s = 1) => { wp.set(x, y, z).applyMatrix4(k.m); flames.push([wp.x, wp.y, wp.z, s]); };
@@ -229,11 +229,11 @@ export function createStage(HW) {
     });
     const icy = new THREE.Color('#7fe0b0'), base = lamps.map(l => l.color.clone());
     return {
-      scene, hot, obstacles, px, shade, bounds, exits, foreground, limit: HW + .4, ...extra,
+      scene, hot, obstacles, folk, px, shade, bounds, exits, foreground, limit: HW + .4, ...extra,
       update(t, dt, hero, cold, camera) {
         time.value = t; chill.value = cold;
         for (const d of doors) d.tick(dt);
-        update(t, dt, hero, cold, camera);
+        update(t, dt, hero, cold, camera); for (const f of folk) f.update(t, dt, hero);
         lamps.forEach((l, i) => {
           const f = l.userData.fire ? .86 + .1 * Math.sin(t * 11) * Math.sin(t * 6.7) + .06 * Math.sin(t * 23) : .93 + .07 * Math.sin(t * 9 + i * 4) * Math.sin(t * 5.3 + i);
           l.intensity = l.userData.i * f * (1 - cold * .45); l.color.copy(base[i]).lerp(icy, cold * .75);
@@ -241,5 +241,5 @@ export function createStage(HW) {
       },
     };
   };
-  return { scene, k, M, time, chill, obstacles, hotspots, block, flame, candle, shell, ground, wainscot, doorHole, doorway, frame, smallPicture, sconce, prop, shade, cobwebs, lamp, finish };
+  return { HW, scene, k, M, time, chill, obstacles, hotspots, folk, lamps, block, flame, candle, shell, ground, wainscot, doorHole, doorway, frame, smallPicture, sconce, prop, shade, cobwebs, lamp, finish };
 }

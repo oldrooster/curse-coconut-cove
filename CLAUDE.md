@@ -1,8 +1,8 @@
 # Curse of Coconut Cove
 
-A 3D point-and-click pirate comedy in three.js, planned as three acts on three islands. Plain ES modules, **no build step**:
-what is in the repo is what runs. So far there is one room, the jetty, with one small puzzle.
-Player-facing summary in `README.md`, who's who and the plan in `docs/STORY.md`, the solution in `docs/WALKTHROUGH.md`.
+A 3D point-and-click pirate comedy in three.js: three acts on three islands, twenty-seven rooms. Plain ES modules, **no build step**:
+what is in the repo is what runs.
+Player-facing summary in `README.md`, who's who and what happens in `docs/STORY.md`, the solution in `docs/WALKTHROUGH.md`.
 
 ## Git
 
@@ -14,7 +14,7 @@ Player-facing summary in `README.md`, who's who and the plan in `docs/STORY.md`,
 
     npm install          # once, for the tests only. The game itself needs nothing installed
     npm start            # http://localhost:5173
-    npm test             # rules every room must follow, plus the whole game by mouse and touch. About 25 seconds. npm test -- mouse menus runs only those
+    npm test             # rules every room must follow, plus the whole game by mouse and touch. About three minutes. npm test -- mouse-isle menus runs only those
     npm run shots        # pictures of every room into shots/ (add a room id, and "phone")
 
 Before pushing: `npm test`, and look at `npm run shots` if anything visual changed. More in `docs/TESTING.md`.
@@ -24,8 +24,11 @@ Before pushing: `npm test`, and look at `npm run shots` if anything visual chang
 | To change | Look in |
 | --- | --- |
 | Rooms, starting place, what puzzles do to the world, save name | `src/game.js` |
-| Every word, item, puzzle step and hint | `src/story.js` |
-| A room's furniture, lights, clickable objects, and the characters in it | `src/jetty.js` |
+| Every word, puzzle step and hint | `src/story/act1.js`, `act2.js`, `act3.js` |
+| Items, voices, how replies and conversations work | `src/story.js` |
+| A room's furniture, lights, clickable objects, and who is in it | `src/jetty.js`, `town.js` (Act One), `isle.js` (Two), `rock.js` (Three), `extras.js` (the outlying places of all three) |
+| People, coconuts and pelicans; furniture, signs and exits | `src/people.js`, `src/props.js` |
+| The solution the tests play | `tests/solution.mjs` |
 | What all rooms share: walls, doors, materials, candles, dust | `src/stage.js`; `src/shells.js` for the waterfront (sky, sea, palms, lanterns) and caves |
 | Tilly and how she moves | `src/characters.js` |
 | Sounds and music | `src/sounds.js` (the list), `src/audio.js` (the player), a room's `sounds` and `floor` |
@@ -62,12 +65,12 @@ Decided with the project's owner, or carried over from Blackwood Manor. Keep to 
 - At most 16 clickable things in a room: `glow.js` has room for no more.
 - Objects are merged into big meshes, so the glow finds them by position: each hotspot's `glow` box
   (`[x0, x1, y0, y1, z0, z1]`, or its click box if there is none) says which surfaces light up.
-- Save data is `story.state()`, the items, and where she stands. A new flag in `did` (`story.js`) is saved by itself, but
+- Save data is `story.state()`, the flags in `d`, and where she stands. Her satchel follows from the flags (`when` in `ITEMS`): nothing is ever given or taken. A new flag is saved by itself, but
   the room's `show()` and `restore()` must show it, or loading and restarting leave the room wrong. Old saves must still load.
 - Rooms are built on first visit (`rooms.x` builds it). Don't touch another room from an effect unless she is sure to have been there.
 - `after()` timers and queued lines are dropped when she changes room. Set flags first, tell the story after.
 - The order of `rooms` in `game.js` seeds each room's random details. Add new ones at the end or existing rooms change.
-- The place is saved by itself after every step, under `<id>.auto`, for the title's Continue. `items()` in `story.js` hands back anything a half-finished scene lost.
+- The place is saved by itself after every step, under `<id>.auto`, for the title's Continue. The game can be shut in the middle of any scene, so whatever is set by then must leave a way on. `npm test -- muddle` checks.
 - Buttons use `onTap` from `ui.js`, not `click`. Phones drop the click after a swipe, and a late click can land on
   whatever just appeared under the finger.
 - On iPhones `innerHeight` can be wrong and the page can shift, putting touches beside what is drawn. Use `frameBox` in `main.js` for the picture's size, and keep `html` and `body` pinned.

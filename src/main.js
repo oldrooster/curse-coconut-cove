@@ -7,6 +7,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { GAME, effects } from './game.js';
 import { options } from './options.js';
 import { Hero, WALK } from './characters.js';
+import { nut, voice } from './people.js';
 import { Nav } from './nav.js';
 import { loadArt, seeds } from './textures.js';
 import { paint } from './stage.js';
@@ -14,7 +15,7 @@ import { Sound } from './audio.js';
 import { UI, onTap } from './ui.js';
 import { Menu } from './menu.js';
 import { Glow, sortLayers, SOLID, CAST } from './glow.js';
-import { createStory, ITEMS } from './story.js';
+import { createStory } from './story.js';
 
 const $ = id => document.getElementById(id), canvas = $('view');
 const { damp, clamp } = THREE.MathUtils;
@@ -60,6 +61,9 @@ hero.onStep = () => {
   const { x, z } = hero.pos, carpet = room.carpets?.some(([a, b, c, d]) => x > a && x < b && z > c && z < d);
   if (room.floor) sound.play(room.floor, { x, soft: carpet ? .8 : 0 });
 };
+// Tilly the coconut, for when that happens. And her moustache, for when that does
+const husk = new THREE.Group(), tilly = nut({ scene: husk, M: paint(), folk: [] }, { id: 'tilly', x: 0, y: 0, z: 0, r: .2, hat: 'tricorn', hatColor: '#5b3a63', iris: '#4f9a55', hair: '#a63c16' }); husk.visible = false; let nutFor = 0, rolled = 0;
+const tash = new THREE.Group(), tashM = new THREE.MeshStandardMaterial({ color: '#120c0e', roughness: .9 }); for (const s of [-1, 1]) for (const [x, y, r] of [[.022, -.052, .02], [.05, -.056, .016], [.074, -.045, .011], [.088, -.03, .007]]) { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 8).scale(1.3, 1, .8), tashM); m.position.set(s * x, y, .15 - x * .5); tash.add(m); } hero.head.add(tash);
 const blob = room.shade(0, 0, .95, .8, .7);
 
 // Soft stage light that keeps the hero readable
@@ -120,7 +124,7 @@ const marker = new THREE.Mesh(new THREE.RingGeometry(.13, .165, 40), new THREE.M
 marker.rotation.x = -Math.PI / 2; marker.position.y = .06;
 
 /* ---------- Moving between rooms ---------- */
-const cast = [hero.root, blob, key, key.target, marker]; // these come with us
+const cast = [hero.root, husk, blob, key, key.target, marker]; // these come with us
 for (const o of cast) sortLayers(o, CAST);
 room.scene.add(...cast);
 let trip = null; // { t, out, dark, swap }: the screen goes dark at `dark`, swap() changes what's there, and it lights again
@@ -136,7 +140,7 @@ function enter(to) {
   settle();
 }
 function settle() { // the light and state of the room we are now in
-  const m = room.mood ?? {}; hero.glow = m.lantern ?? 1; hero.light.distance = 6.5 * (m.reach ?? 1); hero.light.castShadow = !!m.shadows; light = m.key ?? 1; hero.root.visible = true;
+  const m = room.mood ?? {}; hero.glow = m.lantern ?? 1; hero.light.distance = 6.5 * (m.reach ?? 1); hero.light.castShadow = !!m.shadows; light = m.key ?? 1;
   sync(); room.restore?.(world());
 }
 // arrive: the exit in the new room she comes out of, or a place { x, z, heading }
@@ -152,10 +156,11 @@ function arrive({ to, arrive: by }) {
   const words = story.arrive?.(to); trip.words = words; keep();
 }
 /* ---------- What the story's state looks like ---------- */
-const world = () => ({ ...story.state(), items: [...ui.items] });
+const world = () => story.state();
 let light = 1;
-function sync() { const s = world(); hero.lit = !!s.lit; for (const h of room.hot) h.userData.gone = s.taken?.includes(h.userData.id) || !!h.userData.when && !h.userData.when(s); }
-function changed() { sync(); room.show?.(world()); keep(); }
+function sync() { const s = world(); hero.lit = !!s.lit; tash.visible = !!s.tash; for (const h of room.hot) h.userData.gone = !!h.userData.when && !h.userData.when(s); }
+function changed() { stock(); sync(); room.show?.(world()); keep(); }
+function stock() { const want = story.items(); for (const i of [...ui.items]) if (!want.includes(i)) ui.lose(i); for (const i of want) if (!ui.items.includes(i)) ui.give(i, onScreen(i)); } // the satchel always follows from what has happened
 function travel(dt) {
   trip.t += dt;
   if (trip.out && trip.t > trip.dark) $('fade').classList.add('on');
@@ -175,8 +180,8 @@ const ui = new UI({
   onDrop(...points) { const h = under(points); if (h) useHeld(h); return !!h; },
   onLand() { sound.play('pickup'); },
   onItem(id) { // tapped in the inventory
-    if (queue.length) return;
-    if (ui.held && ui.held !== id) { say(story.combine(ui.held, id)); ui.hold(null); changed(); } else ui.hold(ui.held ? null : id);
+    if (queue.length || asking) return;
+    if (ui.held && ui.held !== id) { const r = story.combine(ui.held, id); ui.hold(null); changed(); say(r); } else ui.hold(ui.held ? null : id);
   },
 });
 // Where an item is picked up: its own spot in the room, or her hands if it was given to her
@@ -184,9 +189,9 @@ function onScreen(id) {
   const spot = room.hot.find(m => m.userData.id === id)?.userData.at, p = spot ? new THREE.Vector3(...spot) : hero.pos.clone().setY(1.15);
   p.project(camera); return { x: frameBox.x + (p.x + 1) / 2 * frameBox.w, y: frameBox.y + (1 - p.y) / 2 * frameBox.h };
 }
-const story = createStory({ give: id => ui.give(id, onScreen(id)), lose: id => ui.lose(id), take: id => { const h = room.hot.find(m => m.userData.id === id); if (h) h.userData.gone = true; room.take?.(id); },
-  ...effects({
+const story = createStory(effects({
     rooms, sound, hero, room: () => room, options,
+    title: (a, b) => ui.title(a, b), pop(s = 2.8) { if (!story.state().nut) { nutFor = s; sound.play('poof'); } }, // a coconut, briefly
     after(s, fn) { later.push([s, fn]); }, // seconds of game time from now, unless she leaves first
     jolt(n = 1) { if (!options.steady) jolt = n; },
     glance: (x, secs) => { glance = [x, secs]; }, blackout(s = 1.5) { darkFor = s; }, chill(s = 3) { chillFor = s; }, // flames and lamps turn cold, and the music sounds far away
@@ -194,25 +199,24 @@ const story = createStory({ give: id => ui.give(id, onScreen(id)), lose: id => u
     walk(...points) { path = points.map(([x, z]) => ({ x, z })); },
     go(to, place) { hush(); target = null; path = []; trip = { t: 0, out: true, dark: .1, swap: () => arrive({ to, arrive: place }) }; },
     end: finale, say,
-  }),
-});
-ui.restore(GAME.start.items ?? []); settle();
+}));
+ui.restore(story.items()); settle();
 
 /* ---------- Saving: everything needed to put the game back as it was ---------- */
 const snapshot = () => ({
   room: room.id, x: clamp(hero.pos.x, room.bounds.x0, room.bounds.x1), z: Math.max(hero.pos.z, -1.9), heading: wantHeading, // never mid-doorway
-  items: [...ui.items], ...story.state(),
+  ...story.state(),
 });
 function restore(s) {
   hush(); target = null; path = []; keys.clear(); hover = null; ui.closeCoin(); ui.showBag(false);
   trip = { t: 0, out: true, dark: 0, swap() {
-    story.restore(s); ui.restore(story.items?.(s) ?? s.items ?? []); enter(s.room in GAME.rooms ? s.room : GAME.start.room); trip.words = story.arrive?.(room.id);
+    story.restore(s); ui.restore(story.items()); enter(s.room in GAME.rooms ? s.room : GAME.start.room); trip.words = story.arrive?.(room.id);
     hero.pos.set(s.x, 0, s.z); hero.heading = wantHeading = s.heading; hero.look.set(s.x + Math.sin(s.heading) * 5, 1.5, s.z + Math.cos(s.heading) * 5); path = []; hush();
   } };
 }
 const fresh = snapshot(), AUTO = `${GAME.id}.auto`;
 function keep() { if (!story.over?.()) try { localStorage.setItem(AUTO, JSON.stringify(snapshot())); } catch { /* no autosave here */ } }
-const menu = new Menu({ snapshot, restore, fresh, onHint() { if (!trip && !queue.length) say(story.hint()); }, onOption(o) {
+const menu = new Menu({ snapshot, restore, fresh, onHint() { if (!trip && !queue.length && !asking) say(story.hint()); }, onOption(o) {
   applyOptions(); if (o?.id === 'effects') sound.play('pickup'); if (o?.sample && !trip) say('This is how long, and how large, my thoughts will be.');
 } });
 function applyOptions() {
@@ -230,13 +234,23 @@ function pick(e) {
 // A function among the lines is run when its turn comes
 function say(text) {
   if (!text) return;
+  if (text.ask) return ask(text);
   if (text.go) return leave(text.go, text.to ? text : undefined);
-  if (Array.isArray(text)) { queue = [...text]; return next(); }
+  if (Array.isArray(text)) { queue = [...text, ...queue]; return next(); }
   const who = text.match(/^@(\w+) /); if (who) text = text.slice(who[0].length);
-  ui.line(text, who?.[1]); sayTimer = (2.2 + text.length * .055) * options.reading; hero.talk = who ? 0 : 1 + text.length * .03;
+  voice.who = who?.[1] ?? 'tilly'; ui.line(text, who?.[1]); sayTimer = (2.2 + text.length * .055) * options.reading; hero.talk = who ? 0 : 1 + text.length * .03;
 }
-function next() { const l = queue.shift(); if (typeof l === 'function') { l(); if (queue.length) next(); else hush(); } else if (l) say(l); else hush(); }
-function hush() { queue = []; ui.line(null); sayTimer = 0; hero.talk = 0; }
+// A conversation. ask: [[what she says, the answer, true if that ends it], …], or a function returning that. In (brackets) it isn't said aloud
+let asking = null;
+function ask(a) {
+  const list = (typeof a.ask === 'function' ? a.ask() : a.ask).filter(Boolean); asking = a; ui.line(null); sayTimer = 0; hero.talk = 0; voice.who = '';
+  ui.choices(list.map(l => l[0]), i => {
+    const [label, reply, over] = list[i]; asking = null; ui.choices(null);
+    queue = [...(label[0] === '(' ? [] : [label]), () => typeof reply === 'function' ? reply() : reply, ...(over || a.once ? [] : [a]), ...queue]; next();
+  });
+}
+function next() { const l = queue.shift(); if (typeof l === 'function') { const more = l(); changed(); if (more && (typeof more === 'string' || Array.isArray(more) || more.ask || more.go)) queue.unshift(...[more].flat()); if (trip) queue = []; else if (queue.length) next(); else hush(); } else if (l) say(l); else hush(); }
+function hush() { queue = []; asking = null; ui.choices(null); ui.line(null); voice.who = ''; sayTimer = 0; hero.talk = 0; }
 function walkTo(h, then) {
   if (queue.length) return next();
   hush(); target = { h, then }; path = nav.path(hero.pos, { x: h.stand[0], z: h.stand[1] }); if (path.length) mark(path.at(-1));
@@ -259,7 +273,7 @@ canvas.addEventListener('pointermove', e => {
 canvas.addEventListener('pointerleave', () => { hover = null; ui.label(null); });
 canvas.addEventListener('pointerdown', e => {
   if (ui.swallow === e.timeStamp || menu.swallow === e.timeStamp || trip || ending) return; // that click only closed the coin or menu, or we're mid-doorway
-  if (queue.length) return next();
+  if (asking) return; if (queue.length) return next();
   const h = pick(e);
   if (e.button === 2 && ui.held) return ui.hold(null);
   if (!h) { if (e.button === 0) walkFloor(); return; }
@@ -275,6 +289,7 @@ addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.repeat && !/^(Arrow|Key[WASD])/.test(e.code)) return;
   if (e.code === 'Escape') { if (menu.open) menu.show(false); else if (ui.target) ui.closeCoin(); else if (ui.held) ui.hold(null); else ui.showBag(false); }
   if (ending) return;
+  if (asking) { const n = e.code.match(/^Digit([1-9])$/)?.[1]; if (n) document.querySelectorAll('#ask button')[n - 1]?.click(); return; }
   if (queue.length && /^(Space|Enter)$/.test(e.code) && !e.target.closest?.('button')) return next();
   if (e.code === 'KeyI') $('bag').click();
   if (e.code === 'KeyH') ui.highlight(true);
@@ -313,6 +328,8 @@ export function step(dt) {
   if (hover && !moving && !sayTimer) hero.look.set(...hover.at);
   else if (moving) hero.look.set(hero.pos.x + Math.sin(wantHeading) * 5, 1.5, hero.pos.z + Math.cos(wantHeading) * 5);
   hero.update(t, dt, speed, wantHeading);
+  nutFor = Math.max(0, nutFor - dt); const shell = nutFor > 0 || !!story.state().nut; if (shell !== husk.visible) { husk.visible = shell; if (!shell) sound.play('bonk'); } hero.root.visible = !shell;
+  if (shell) { rolled += speed * dt * 4.2; husk.position.copy(hero.pos); husk.rotation.y = wantHeading; tilly.lift = damp(tilly.lift, moving ? Math.abs(Math.sin(rolled)) * .2 : 0, 18, dt); tilly.update(t, dt, { x: 0, z: 1 }); }
   chillFor = Math.max(0, chillFor - dt); chill = damp(chill, chillFor > 0 ? 1 : 0, chillFor > 0 ? 5 : 1.8, dt); if (chill < .005) chill = 0;
   room.update(t, dt, hero.pos, chill, camera); sound.update(t, dt, camX ?? 0, hero.pos.x, chill);
 
@@ -351,7 +368,7 @@ function finale(title, text) {
 }
 onTap($('end').children[2], () => { $('end').hidden = true; ending = false; restore(fresh); });
 
-if (location.hash === '#debug') window.game = { get queue() { return queue; }, get ending() { return ending; }, changed, world, built, hero, step, draw, composer, camera, rooms, say, get room() { return room; }, get nav() { return nav; }, get trip() { return trip; }, renderer, ui, menu, sound, snapshot, enter, story, options, applyOptions, hush };
+if (location.hash === '#debug') window.game = { get queue() { return queue; }, get asking() { return asking; }, changed, get ending() { return ending; }, world, built, hero, step, draw, composer, camera, rooms, say, get room() { return room; }, get nav() { return nav; }, get trip() { return trip; }, renderer, ui, menu, sound, snapshot, enter, story, options, applyOptions, hush };
 else renderer.setAnimationLoop(frame);
 step(0); draw();
 const open = () => { $('veil').classList.add('off'); };

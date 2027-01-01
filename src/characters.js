@@ -16,7 +16,7 @@ function rim(mat, color = '#7fa6e0', power = 3, amount = .55) {
   };
   return mat;
 }
-const std = (color, o = {}) => rim(new THREE.MeshStandardMaterial({ color, roughness: .85, ...o }));
+export const std = (color, o = {}) => rim(new THREE.MeshStandardMaterial({ color, roughness: .85, ...o }));
 
 // A tube that is re-bent every frame along a -> joint -> b, so knees and elbows stay smooth.
 class Limb {

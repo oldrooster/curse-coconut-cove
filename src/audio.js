@@ -21,8 +21,11 @@ export class Sound {
     const bus = () => { const g = c.createGain(); g.gain.value = 0; g.connect(limit); return g; };
     this.fx = bus(); this.score = bus(); this.tone = c.createBiquadFilter(); this.tone.frequency.value = 16000; this.tone.connect(this.score); // tone: a chill muffles the music
     this.mix();
-    for (const f of [...Object.values(SOUNDS).flatMap(s => s.files), ...Object.keys(MUSIC.tunes)]) {
-      fetch(url(f)).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(b => c.decodeAudioData(b)).then(b => this.clips.set(f, b)).catch(e => console.warn(`No sound "${f}":`, e.message));
+    for (const f of Object.values(SOUNDS).flatMap(s => s.files)) this.load(f); this.load(this.track);
+  }
+  load(f) {
+    if (this.ctx && !this.clips.has(f)) {
+      const c = this.ctx; fetch(url(f)).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(b => c.decodeAudioData(b)).then(b => { if (!(f in MUSIC.tunes) || f === this.track) this.clips.set(f, b); }).catch(e => console.warn(`No sound "${f}":`, e.message));
     }
   }
   // Called whenever the options change. Squared, so the slider feels even
@@ -48,7 +51,7 @@ export class Sound {
 
   // A room's background: [{ name, x, volume, reach, every }]. reach: how far away it fades to a murmur. every: repeats on the beat instead of looping
   enter(list = [], track = Object.keys(MUSIC.tunes)[0]) {
-    if (track !== this.track) { this.hushMusic(1.5); this.track = track; }
+    if (track !== this.track) { this.hushMusic(1.5); this.clips.delete(this.track); this.track = track; this.load(track); } // a tune takes a lot of memory, so only one is kept
     for (const b of this.beds) this.end(b, .8); this.beds = list.map(b => ({ ...b })); }
   // Music fades out, and stays away for a while
   hushMusic(rest = 20, fade = 1.5) { this.musicAt = rest; if (this.tune) { this.end({ node: this.tune }, fade); this.tune = null; } }
