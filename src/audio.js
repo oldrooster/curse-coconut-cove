@@ -65,8 +65,12 @@ export class Sound {
       if (b.node) { b.node.g.gain.setTargetAtTime(d.volume * v, c.currentTime, .3); b.node.p?.pan.setTargetAtTime(this.pan(b.x), c.currentTime, .1); }
     }
     if (!this.tune && this.clips.has(this.track) && (this.musicAt -= dt) <= 0) {
-      const n = this.tune = this.source(this.track, MUSIC.tunes[this.track], undefined, this.tone); n.s.onended = () => { if (this.tune === n) { this.tune = null; this.musicAt = MUSIC.rest; } }; n.s.start();
+      const n = this.tune = this.source(this.track, MUSIC.tunes[this.track], undefined, this.tone); n.s.onended = () => { if (this.tune === n) { this.tune = null; this.musicAt = MUSIC.rest; } };
+      const [from, length, times] = MUSIC.loop?.[this.track] ?? [];
+      if (times > 1) { Object.assign(n.s, { loop: true, loopStart: from, loopEnd: from + length }); n.last = c.currentTime + from + length * (times - 1.5); }
+      n.s.start();
     }
+    if (this.tune?.last < c.currentTime) { this.tune.s.loop = false; this.tune.last = Infinity; } // last time round: carry on into the ending
     this.tone.frequency.setTargetAtTime(16000 * (1 - Math.min(1, chill)) ** 3 + 350, c.currentTime, .3);
   }
 }

@@ -13,7 +13,8 @@
 
   Without `every`, a sound loops. It grows as she walks towards its `x`, and is at half strength `reach` metres away. A sound with no `x` is the same everywhere.
 - **A second tune:** `MUSIC.tunes` in `sounds.js`. A room asks for one with `music: 'name'`. `sound.hushMusic(seconds)` clears the air before something dramatic.
-- **Music** plays once, fades, and rests for 20 seconds before returning, so it doesn't grate. `chill()` muffles it.
+- **Music** goes round without a gap, plays its own ending, rests three seconds and starts again. `MUSIC.loop` in `sounds.js` says which part goes round and how often. `chill()` muffles it.
+  Gemini's 30-second clips fade out well before the end, so find a whole number of bars that repeats, and make the file match itself for 0.1 seconds either side of the join. Level it with one fixed gain: `loudnorm` shifts as it goes, and the join would show.
 - Footsteps follow her feet, so they keep time at any walking speed.
 
 ## Adding a sound

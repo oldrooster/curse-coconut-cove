@@ -11,5 +11,6 @@ export const SOUNDS = {
   pelican: { files: ['pelican'], volume: .5 },
   thunder: { files: ['thunder'], volume: .55 },
 };
-// A room says which tune it wants (music: 'name'), or gets the first. Each plays, fades, rests for a while, then plays again
-export const MUSIC = { tunes: { cove: .5 }, first: 2, rest: 20 };
+// A room says which tune it wants (music: 'name'), or gets the first. Each goes round a few times, plays its ending, rests briefly, then starts again.
+// loop: where the part that goes round starts, how long it is, and how many times to play it. A tune without one plays straight through
+export const MUSIC = { tunes: { cove: .5 }, loop: { cove: [.5, 15.6464, 6] }, first: 2, rest: 3 };
