@@ -166,6 +166,13 @@ export const husk = () => canvasTex(256, 256, (g, w, h) => {
 }, { repeat: true });
 
 // What is underfoot out of doors: 'sand', 'grass', 'ash' or 'cobbles'
+// A compass rose, to float on the sea of a map
+export const compass = () => canvasTex(512, 512, (g, w) => {
+  g.clearRect(0, 0, w, w); g.translate(w / 2, w / 2); g.strokeStyle = g.fillStyle = '#f0d9a8'; g.lineWidth = 5; for (const r of [118, 132]) { g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke(); }
+  for (let i = 0; i < 8; i++) { const l = i % 2 ? 120 : 190; g.save(); g.rotate(i * Math.PI / 4); for (const s of [-1, 1]) { g.fillStyle = s < 0 ? '#f0d9a8' : '#a8603a'; g.beginPath(); g.moveTo(0, -l); g.lineTo(s * 24, -24); g.lineTo(0, 0); g.fill(); } g.restore(); }
+  g.fillStyle = '#f0d9a8'; g.font = '64px "Pirata One"'; g.textAlign = 'center'; g.textBaseline = 'middle'; for (const [t, x, y] of [['N', 0, -222], ['E', 224, 0], ['S', 0, 224], ['W', -222, 0]]) g.fillText(t, x, y);
+});
+
 export const ground = kind => canvasTex(1024, 1024, (g, w, h) => {
   const [base, lo, hi] = { sand: ['#d8b27c', '150,100,70', '255,232,180'], grass: ['#4d6a3a', '24,44,34', '150,170,84'], cobbles: ['#3a3040', '20,16,26', '120,104,120'], ash: ['#4a3c48', '24,16,26', '150,90,80'] }[kind];
   const wrapped = (x, y, r, c, a) => { for (const i of [-w, 0, w]) for (const j of [-h, 0, h]) if (x + i + r > 0 && x + i - r < w && y + j + r > 0 && y + j - r < h) blotch(g, x + i, y + j, r, c, a); };

@@ -34,7 +34,7 @@ const rooms = {}, built = new Map();
 for (const [i, [id, r]] of Object.entries(GAME.rooms).entries()) Object.defineProperty(rooms, id, { enumerable: true, get() { if (!built.has(id)) { seeds.now = r.seed ?? SEED + i * 7919; built.set(id, prepare(r.build(), id)); } return built.get(id); } });
 let reflections = null, ready = false;
 function prepare(r, id) {
-  r.id = id; r.nav = new Nav(r.bounds, r.obstacles); r.scene.environment = reflections; r.scene.environmentIntensity = .5 * (r.mood?.shine ?? 1);
+  r.id = id; r.nav ??= new Nav(r.bounds, r.obstacles); r.scene.environment = reflections; r.scene.environmentIntensity = .5 * (r.mood?.shine ?? 1);
   for (const e of Object.values(r.exits)) if (e.side) e.x = e.side < 0 ? r.bounds.x0 : r.bounds.x1; // off the end of the scene
   sortLayers(r.scene, SOLID); sortLayers(r.foreground, CAST); if (ready) fit(r); return r;
 }
@@ -141,7 +141,7 @@ function enter(to) {
 }
 function settle() { // the light and state of the room we are now in
   const m = room.mood ?? {}; hero.glow = m.lantern ?? 1; hero.light.distance = 6.5 * (m.reach ?? 1); hero.light.castShadow = !!m.shadows; light = m.key ?? 1;
-  sync(); room.restore?.(world());
+  sync(); room.restore?.(world()); hero.root.scale.setScalar(room.scale ?? 1); husk.scale.setScalar(room.scale ?? 1); blob.scale.setScalar(room.scale ?? 1); hero.pos.y = 0;
 }
 // arrive: the exit in the new room she comes out of, or a place { x, z, heading }
 function arrive({ to, arrive: by }) {
@@ -204,7 +204,7 @@ ui.restore(story.items()); settle();
 
 /* ---------- Saving: everything needed to put the game back as it was ---------- */
 const snapshot = () => ({
-  room: room.id, x: clamp(hero.pos.x, room.bounds.x0, room.bounds.x1), z: Math.max(hero.pos.z, -1.9), heading: wantHeading, // never mid-doorway
+  room: room.id, x: clamp(hero.pos.x, room.bounds.x0, room.bounds.x1), z: room.view ? hero.pos.z : Math.max(hero.pos.z, -1.9), heading: wantHeading, // never mid-doorway
   ...story.state(),
 });
 function restore(s) {
@@ -253,7 +253,7 @@ function next() { const l = queue.shift(); if (typeof l === 'function') { const 
 function hush() { queue = []; asking = null; ui.choices(null); ui.line(null); voice.who = ''; sayTimer = 0; hero.talk = 0; }
 function walkTo(h, then) {
   if (queue.length) return next();
-  hush(); target = { h, then }; path = nav.path(hero.pos, { x: h.stand[0], z: h.stand[1] }); if (path.length) mark(path.at(-1));
+  hush(); const [x, z] = h.near?.(world()) ?? h.stand; target = { h, then }; path = nav.path(hero.pos, { x, z }); if (path.length) mark(path.at(-1));
 }
 function useHeld(h) {
   const item = ui.held; ui.hold(null); ui.label(null); walkTo(h, () => { hero.reach = 1; const r = story.useOn(item, h.id); changed(); return r; });
@@ -262,7 +262,7 @@ function under(points) { return trip || !points[0] ? null : points.reduce((h, p)
 function walkFloor() {
   hush(); target = null;
   if (!ray.ray.intersectPlane(plane, hit)) hit.set(hero.pos.x, 0, 0);
-  if (ray.ray.direction.y > -.02 || hit.z < -2.4) { ray.ray.at((-2 - ray.ray.origin.z) / ray.ray.direction.z, hit); hit.z = -2; } // up the wall: go to the floor beneath
+  if (!room.view && (ray.ray.direction.y > -.02 || hit.z < -2.4)) { ray.ray.at((-2 - ray.ray.origin.z) / ray.ray.direction.z, hit); hit.z = -2; } // up the wall: go to the floor beneath
   if (camera.aspect < 1 && Math.abs(mouse.x) > .62) hit.x += Math.sign(mouse.x) * 2.6; // a phone shows little of the room, so a tap near the edge means keep going
   path = nav.path(hero.pos, hit); if (path.length) mark(path.at(-1));
 }
@@ -305,13 +305,18 @@ let glance = null; // somewhere else the camera slides to for a moment: [x, seco
 export function step(dt) {
   t += dt; if (trip) travel(dt);
   const kx = held('ArrowRight', 'KeyD') - held('ArrowLeft', 'KeyA'), kz = held('ArrowDown', 'KeyS') - held('ArrowUp', 'KeyW');
-  const walk = WALK * options.pace, ox = hero.pos.x, oz = hero.pos.z; let moving = false;
+  const size = room.scale ?? 1, walk = WALK * options.pace * (room.view ? 1.5 : 1), ox = hero.pos.x, oz = hero.pos.z; let moving = false;
   if (kx || kz) {
     moving = true; vel = damp(vel, walk, 9, dt); const n = vel * dt / Math.hypot(kx, kz);
+    if (room.view) { // on a map, the keys follow the path as best they can
+      const a = Math.atan2(kx, kz), b = [0, .4, -.4, .8, -.8, 1.15, -1.15].map(d => a + d).find(b => nav.free(ox + Math.sin(b) * (n + .12), oz + Math.cos(b) * (n + .12))), s = vel * dt;
+      if (b !== undefined) { hero.pos.x += Math.sin(b) * s; hero.pos.z += Math.cos(b) * s; }
+    } else {
     if (nav.free(ox + kx * n, oz)) hero.pos.x += kx * n;
     if (nav.free(hero.pos.x, oz + kz * n)) hero.pos.z += kz * n;
+    }
     // Furniture in the way: step towards the front of the room to get round it
-    if (kx && !kz && hero.pos.x === ox && ox > room.bounds.x0 + .4 && ox < room.bounds.x1 - .4 && nav.free(ox, oz + n)) { hero.pos.z += n; wantHeading = kx * .5; }
+    if (!room.view && kx && !kz && hero.pos.x === ox && ox > room.bounds.x0 + .4 && ox < room.bounds.x1 - .4 && nav.free(ox, oz + n)) { hero.pos.z += n; wantHeading = kx * .5; }
     else wantHeading = Math.atan2(kx, kz);
   } else if (path.length) {
     const p = path[0], dx = p.x - ox, dz = p.z - oz, d = Math.hypot(dx, dz), last = path.length === 1;
@@ -327,25 +332,25 @@ export function step(dt) {
   for (const l of [...later]) if ((l[0] -= dt) <= 0) { later = later.filter(x => x !== l); l[1](); }
   if (hover && !moving && !sayTimer) hero.look.set(...hover.at);
   else if (moving) hero.look.set(hero.pos.x + Math.sin(wantHeading) * 5, 1.5, hero.pos.z + Math.cos(wantHeading) * 5);
-  hero.update(t, dt, speed, wantHeading);
+  hero.pos.y = room.height?.(hero.pos.x, hero.pos.z) ?? 0; hero.update(t, dt, speed / size, wantHeading);
   nutFor = Math.max(0, nutFor - dt); const shell = nutFor > 0 || !!story.state().nut; if (shell !== husk.visible) { husk.visible = shell; if (!shell) sound.play('bonk'); } hero.root.visible = !shell;
   if (shell) { rolled += speed * dt * 4.2; husk.position.copy(hero.pos); husk.rotation.y = wantHeading; tilly.lift = damp(tilly.lift, moving ? Math.abs(Math.sin(rolled)) * .2 : 0, 18, dt); tilly.update(t, dt, { x: 0, z: 1 }); }
   chillFor = Math.max(0, chillFor - dt); chill = damp(chill, chillFor > 0 ? 1 : 0, chillFor > 0 ? 5 : 1.8, dt); if (chill < .005) chill = 0;
   room.update(t, dt, hero.pos, chill, camera); sound.update(t, dt, camX ?? 0, hero.pos.x, chill);
 
-  blob.position.x = hero.pos.x; blob.position.z = hero.pos.z;
+  blob.position.x = hero.pos.x; blob.position.z = hero.pos.z; blob.position.y = hero.pos.y + .045;
   key.position.set(hero.pos.x - 2.6, 4.6, hero.pos.z + 5.4); key.target.position.set(hero.pos.x, 1.05, hero.pos.z);
   darkFor = Math.max(0, darkFor - dt); dark = damp(dark, darkFor > 0 ? 1 : 0, darkFor > 0 ? 40 : 3, dt); grade.uniforms.dark.value = dark; key.intensity = 15 * light;
-  const m = marker.userData.t = Math.max(0, (marker.userData.t || 0) - dt * 1.3); marker.material.opacity = m * .8; marker.scale.setScalar(1.35 - m * .5);
+  const m = marker.userData.t = Math.max(0, (marker.userData.t || 0) - dt * 1.3); marker.material.opacity = m * .8; marker.scale.setScalar((1.35 - m * .5) * size); marker.position.y = .06 + (room.height?.(marker.position.x, marker.position.z) ?? 0);
 
   /* Near-fixed camera: a slow slide along the room, never past its ends */
-  const half = Math.tan(camera.fov * Math.PI / 360) * camera.aspect * 11, lim = Math.max(0, room.limit - half);
+  const half = Math.tan(camera.fov * Math.PI / 360) * camera.aspect * (room.view ? Math.hypot(room.view.y, room.view.z) : 11), lim = Math.max(0, room.limit - half);
   if (glance && (glance[1] -= dt) <= 0) glance = null;
-  const want = clamp(glance ? glance[0] : hero.pos.x * .92, -lim, lim); camX = camX === null ? want : damp(camX, want, 1.8 * Math.max(1, options.pace), dt);
+  const want = clamp(glance ? glance[0] : hero.pos.x * (room.view ? 1.35 : .92), -lim, lim); camX = camX === null ? want : damp(camX, want, 1.8 * Math.max(1, options.pace), dt);
   const still = options.steady, drift = still ? 0 : Math.sin(t * .23) * .05;
-  camera.position.set(camX * .93 + drift, 2.55 + (still ? 0 : Math.sin(t * .31) * .025), 11.2);
+  const high = room.view; camera.position.set(camX * (high ? 1 : .93) + drift, (high?.y ?? 2.55) + (still ? 0 : Math.sin(t * .31) * .025), high?.z ?? 11.2);
   jolt = damp(jolt, 0, 5, dt); if (jolt > .01) { camera.position.x += Math.sin(t * 61) * jolt * .07; camera.position.y += Math.sin(t * 47) * jolt * .05; }
-  camera.lookAt(camX, 2.02, 0);
+  camera.lookAt(camX, high ? 0 : 2.02, high?.look ?? 0);
   camera.updateMatrixWorld();
   glow.update(ui.lit, dt); grade.uniforms.glow.value = glow.amount;
   grade.uniforms.t.value = t; grade.uniforms.chill.value = chill * .7;

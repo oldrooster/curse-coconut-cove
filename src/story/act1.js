@@ -61,9 +61,20 @@ export default ({ d, fx, set, named, chat, once, way, cycle }) => {
       mungohome: { look: 'Mungo. He’s waiting to help with something heavy. He picked up the office earlier, just to check.', use: 'He picked me up and put me down a bit to the left. He says it’s tidier.', talk: '@mungo Where to next, Captain? Will there be pie?' },
     },
 
+    /* ---------- The island from above ---------- */
+    cove: {
+      jetty: way('The jetty, where I made my famous entrance. You can still see some of my boat.', { talk: '“Ahoy, Mr Pym!” I shouted. A tiny voice said “forms”.' }),
+      square: way('The town! It’s got a tavern, a bakery and a museum. That’s dinner, pudding and homework.', { talk: '“I’M UP HERE!” I shouted. Somebody shut a window.' }),
+      shipyard: way('The shipyard. I can hear hammering, and then a pause, and then swearing.', { talk: '“SHIPS!” I shouted. I couldn’t help it.' }),
+      lighthouse: way(() => d.beacon ? 'The lighthouse, all lit up. I did that. I’ll mention it to everyone.' : 'The lighthouse. It’s the only one I’ve ever seen that you need a torch to find.', { talk: '“Is anybody up?” I called. “I’m always up,” said somebody, sadly. “That’s the job.”' }),
+      cross: { look: 'A big red X! Somebody’s painted it on. That’s either buried treasure, or very fancy parking.', use: cycle('I dug with my hands. I found a note. It said “Ha ha. Two-Tooth Teague.”', 'I dug some more. I found a second note. It said “Still no.”', 'I’m not falling for that again. All right, one more go. It’s a button! I’m RICH!'), talk: '“X,” I said, to show it I can read.', any: i => `I thought about burying ${i}. Then I thought about having to dig it up again.` },
+      goat: { look: 'A goat. It’s standing on the highest bit of the island, looking down on everyone. I respect that.', use: 'I tried to stroke it. It tried to eat my sleeve. We’ve agreed to stop there.', talk: cycle('“Good evening,” I said. “Meh,” it said.', '“I’m going to be a pirate,” I told it. “Meh.” Tough crowd.', '“Is there anything you DO like?” It thought about it. “Meh.”'), guide: 'It’s eaten Chapter Four. Most of Chapter Four. It didn’t like the ending.', any: i => `It had a sniff of ${i}. “Meh.”` },
+      hisship: { look: () => named('A big black ship with a nasty green light on it. That’s BLACKGRISTLE’s. He’s parked across two islands.'), use: 'It’s half a mile out, and I’m famously bad with boats.', talk: '“I’M COMING FOR YOU!” I shouted. “Once I’ve got a boat!” I added, more quietly.', any: i => `I’m not throwing ${i} at it. I’d only miss, and then he’d have ${i}.` },
+    },
+
     /* ---------- The town square ---------- */
     square: {
-      jetty: way('The steps back down to the harbour.', { talk: '“Back soon,” I told the steps.' }), bakery: way('Crumb’s Bakery. It smells of flour and disappointment.', { talk: 'I said hello to the door. It smelled nice back.' }), shipyard: way('The shipyard’s that way. I can hear hammering, and then a pause, and then swearing.', { talk: '“SHIPS!” I shouted. I couldn’t help it.' }), museum: way('The Museum of Piracy. Admission’s one button. I’ve been saving up buttons for this my whole life.', { talk: '“One day,” I told the door, “you’ll have a whole room about me.”' }), tavern: way('The Soggy Biscuit. A real pirate tavern! Somebody’s just been thrown out of it, and gone back in.', { talk: '“Arr,” I said, to warm up.' }),
+      cove: way('The road out of town. It goes all over the island, and so shall I.', { talk: '“Off adventuring!” I told everyone. Somebody waved a mop.' }), bakery: way('Crumb’s Bakery. It smells of flour and disappointment.', { talk: 'I said hello to the door. It smelled nice back.' }), museum: way('The Museum of Piracy. Admission’s one button. I’ve been saving up buttons for this my whole life.', { talk: '“One day,” I told the door, “you’ll have a whole room about me.”' }), tavern: way('The Soggy Biscuit. A real pirate tavern! Somebody’s just been thrown out of it, and gone back in.', { talk: '“Arr,” I said, to warm up.' }),
       washing: {
         look: () => d.bloomers ? 'Just a couple of tea towels now. The street feels smaller.' : 'Those are the biggest bloomers I’ve ever seen. Look at them fill when the wind blows! They could pull a… oh. OH.', use: () => d.bloomers ? 'I’ve got the ones I came for. I’m not a laundry thief. I’m a bloomers owner.' : d.sailsFor ? [set('bloomers'), 'I unpegged them. It was like landing a whale.', 'I’ve got a sail! It’s got a bow on it!'] : ['I had hold of one leg when a voice came out of the bakery.', '@crumb I can SEE you, dear. Those were my mother’s.', 'A pirate takes what she wants. A pirate does NOT cross somebody’s mother.'],
         talk: 'I said they were very impressive. They billowed. I think they know.', any: i => `I pegged up ${i}. It didn’t dry. It wasn’t wet.` },
@@ -136,8 +147,7 @@ export default ({ d, fx, set, named, chat, once, way, cycle }) => {
 
     /* ---------- The shipyard ---------- */
     shipyard: {
-      lighthouse: way('The path up to the lighthouse. It’s the only lighthouse I’ve ever seen that you need a torch to find.', { talk: '“Is anybody up?” I called. “I’m always up,” said somebody, sadly. “That’s the job.”' }),
-      square: way('Back to the square.', { talk: '“I’ll be back,” I said, “with SAILS.”' }),
+      cove: way('The path back out across the island.', { talk: '“I’ll be back,” I said, “with SAILS.”' }),
       madge: {
         look: 'Madge Plank. She’s got a hammer in each pocket, and she’s looking at me as if I’m a bit that’s come loose.', use: '@madge Touch the hammer and you’ve bought the hammer.',
         talk: () => d.met2 ? (fitted() ? ready() : chat(topics, 'Right. I’ll get on.', ['@madge Don’t run with the anchor.'])) : [set('met2', 'needCrew'), '@madge Yes?', 'I’m Tilly Bilgewater, and I’m a pirate. Pending. I’d like a ship, please.', '@madge You’re in luck. I’ve got one. The Definitely Fine.', 'I had one called the Probably Fine!', '@madge I know. I watched it come in. And then down.',
@@ -152,7 +162,7 @@ export default ({ d, fx, set, named, chat, once, way, cycle }) => {
 
     /* ---------- The lighthouse ---------- */
     lighthouse: {
-      shipyard: way('Two hundred and twelve steps down. I counted them on the way up. Out loud. Until about nine.', { talk: '“Look out below!” I called. Nobody was below. It’s a habit.' }),
+      cove: way('Two hundred and twelve steps down. I counted them on the way up. Out loud. Until about nine.', { talk: '“Look out below!” I called. Nobody was below. It’s a habit.' }),
       lumley: { look: () => d.beacon ? 'Keeper Lumley. He’s wearing smoked glasses, and the smile of a man who can finally see his sandwiches.' : 'Keeper Lumley. He’s squinting at me. He’s squinting at the coat rack too, so I don’t think it’s personal.', use: '@lumley Is that the coat rack? Get off.',
         talk: () => d.lensOn && d.oiled && !d.beacon ? blaze() : d.beacon && !d.shiplamp ? ['@lumley You did it! Here. You take the little lamp. You’ve earned it.', set('shiplamp')] : d.shiplamp ? cycle('@lumley Forty ships saved tonight! Well, one. Well, a duck. But it was very grateful.', '@lumley I can see the whole harbour! Did you know it was BLUE?')() : chat(() => [
           ['Why’s the lighthouse dark?', ['@lumley No oil, no lens. I’ve been standing at the window shouting “ROCKS”. It’s the best I can do.']],
@@ -246,6 +256,7 @@ export default ({ d, fx, set, named, chat, once, way, cycle }) => {
   return {
     rooms, firsts: {
       jetty: ['Coconut Cove! Act One of my brilliant career.', 'I’ve got a hat, a book on being a pirate, and a boat with a hole in it.', 'Had a boat.'],
+      cove: ['Look at it! It’s a whole ISLAND! And there are paths all over it, so I can get lost properly.', 'That’ll be the town, where all the lights are.'],
       square: ['A real pirate town! It’s got a tavern, a bakery and, ooh, washing.', 'Right. The book says I need a ship. So: shipyard.'], tavern: ['The Soggy Biscuit! Everybody stopped talking when I came in. Then they started again. So that’s a yes.'], bakery: ['It smells as if bread used to happen here.'],
       lighthouse: ['I’m up! I’m… just going to… hold on to this wall.', '@lumley ROCKS!', 'No, TILLY!'], museum: ['A whole museum of PIRATES! I’m going to read every single label.', '@dusty Hands in pockets, please.'], cellar: ['There’s an orchestra in the cellar. It’s rats. I don’t know why I’m surprised. It’s a cellar.'],
       shipyard: ['Look at her! She’s got a pointy end and everything!'], deck: () => ['We’re at SEA! I’m the CAPTAIN! Full speed ahead!', '@mungo There’s no wind, Captain.', 'Half speed ahead!', '@mungo Still no wind, Captain.', 'Right. We need a wind. And a map would be nice. I may have skipped some steps.'],
@@ -253,7 +264,7 @@ export default ({ d, fx, set, named, chat, once, way, cycle }) => {
     hint() {
       if (d.landed) return; if (d.sailed) return !d.bottle ? (d.herring ? 'There’s a bottle bobbing about out there. My first mate could fetch it, for a fee. He takes fish.' : 'There’s a bottle out on the water. Somebody with wings could get it, if I had something to pay him with. I wonder what’s in the provisions.') : !d.map ? 'That cork’s stuck fast. I need somebody who pulls things out for a living.' : !d.course ? 'I’ve got a map. The wheel ought to hear about it.' : 'We’re pointing the right way, with no wind. But there’s a certain NAME that always brings a storm. I could say it to the sail.';
       if (!d.gate) return d.stamped ? 'I’ve got a stamped permit, and there’s a permit-shaped slot in the town gate.' : !d.met ? 'There’s a light on in the harbour office, and somebody small at the counter. I ought to talk to him.' : d.fed ? 'I’ve got the stamp. Pym’s got the permit. They should meet.' : d.taken.includes('herring') ? 'The pelican won’t give up that stamp for nothing. It might for a fish.' : 'I’ll never out-pull a pelican. But everybody’s got a price, and there’s a barrel right beside it.';
-      if (!d.met2) return 'I need a ship. The shipyard’s on the far side of the square.'; if (fitted()) return 'She’s ready! All I’ve got to do is stride up that gangplank.';
+      if (!d.met2) return 'I need a ship. The shipyard’s out of town, along the coast path.'; if (fitted()) return 'She’s ready! All I’ve got to do is stride up that gangplank.';
       if (d.bloomers && !d.sailOn || d.anchor && !d.anchorOn || d.coin && !d.paid || d.shiplamp && !d.lampOn) return 'I’ve got something for the ship in my satchel. Madge will want it.'; if (crew() === 3 && !d.hired) return 'Three signatures! Madge needs to see that contract.';
       if (!d.forms) return 'I can’t hire anybody without crew papers. Pym’s got them, at the harbour office.'; if (!d.biscuit) return 'Nell’s biscuits are the heaviest things in town. I can think of a use for something that heavy. Two uses, if you count the tooth.'; if (!d.anchor) return 'The anchor’s on the town well. If I hang something just as heavy in its place, the bucket won’t mind.';
       if (!d.tooth) return 'One of those lost coconuts is a dentist who misses teeth. I’ve got a biscuit with a tooth in it. I don’t want to rush this, but.'; if (!d.signedOn) return d.inked ? 'The pelican’s got a red foot. It should stand on the crew papers.' : 'The pelican would make a fine first mate. It can’t hold a pen, but it’s got feet, and I’ve got an ink pad.';

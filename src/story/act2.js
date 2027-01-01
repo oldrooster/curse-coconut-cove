@@ -3,14 +3,28 @@ export default ({ d, fx, set, named, chat, way, cycle }) => {
   const talkBarry = cycle('@barry I’m just a coconut, love.', ['“You can tell me,” I said. “What were you before?”', '@barry Smaller.'], ['“Blink if you need help.”', '@barry I’m all right, love. I’m just a coconut.']);
   const lost = w => d.signed ? { go: w } : ['I set off down the path. It had second thoughts, and brought me back.', 'The path’s forgotten where it goes! There’s a bare post here. It needs a sign to remind it.'];
   const path = (id, look, talk) => ({ look, go: true, use: () => lost(id), tap: () => lost(id), talk });
+  // The same, seen from above: she gets as far as the crossroads
+  const faint = (id, look, unsure, talk) => { const go = () => d.signed ? { go: id } : ['I set off for it, but after the crossroads the path had second thoughts. So here I am at the crossroads.', 'There’s a bare signpost here. I should take a proper look at it.']; return { look: () => d.signed ? look : unsure, go: true, use: go, tap: go, talk }; };
   const sip = { ask: [['(Have a little sip)', ['I had one sip. My first thought was: “I want to be a pirate.”', 'My second thought was: “STILL want to be a pirate.” So that’s all working.'], true], ['(Better not)', 'I’ll save it. There are people here who need it more than I do.', true]] };
 
   const echoes = cycle(['“HELLO!”', '@echo Hello!', '“I’M TILLY!”', '@echo Are you? I’m not.'], ['“WHO’S A PIRATE?”', '@echo You are!', 'I like this one.', '@echo Pending!', 'I don’t like this one.'], ['“ECHO!”', '@echo I’ve got a NAME, you know.']);
 
   const rooms = {
+    /* ---------- The island from above ---------- */
+    isle: {
+      beach: way('The beach, and my ship, and my crew. It all looks very small from here. Except the bloomers.', { talk: '“STILL BEING BRAVE!” I shouted. “WELL DONE, CAPTAIN,” said Mungo.' }),
+      wreck: way('There’s something sticking up along the shore. It looks like a ship’s ribs. I can hear singing. Or somebody’s stuck in a door.', { talk: '“Hellooo!” I called. “FIGARO!” said somebody.' }),
+      jungle: way(() => d.signed ? 'The crossroads, with its lovely new sign. “ALL OF IT.”' : 'A crossroads, with a bare signpost. Past there, the paths just sort of… trail off.', { talk: '“Which way?” I asked it. It looked at me as if I’d know.' }),
+      village: faint('village', 'A village. I can hear teacups, and bickering.', 'There are some huts over there, but the path keeps losing heart before it gets to them.', '“Is anybody in?” I called. “NO,” said two people. “YES,” said one of them.'),
+      spring: faint('spring', 'A cave with a blue glow in it. Something’s splashing.', 'There’s a cave over there, glowing blue. There isn’t a path to it. There was a minute ago.', '“What’s in there?” I called. It said “drip”.'),
+      volcano: faint('volcano', 'Mount Maybe. It’s muttering.', 'A volcano! I want to go up it! There’s no path. I think it’s changed its mind.', '“Are you going to go off?” I called. “I’D RATHER NOT SAY,” said the mountain.'),
+      temple: faint('temple', 'The temple. It looks old, and cross, and open.', 'There’s a temple, with green eyes. The path to it starts, stops, and apologises.', 'I shouted “hello”. Something rang a little bell and said “NEXT”.'),
+      goat: { look: 'It’s a goat. It’s THE goat. How did it get here? It hasn’t got a boat. It’s hardly got knees.', use: 'I tried to pick it up. It had second thoughts, and then it had my cuff.', talk: cycle('“Didn’t I see you on the other island?” “Meh,” it said. “Or… no. Meh.”', '“Left or right?” I asked. It looked left. It looked right. It sat down.'), any: i => `It wanted ${i}. Then it didn’t. Then it ate a bit of the path.` },
+      tentacles: { look: 'Three big pink tentacles, waving. I waved back. It’s only manners.', use: 'It’s all the way out in the sea. I’ll leave it to its swimming.', talk: '“Are you all right?” I shouted. “TOOFACHE,” said the sea.', any: i => `I held up ${i}. One of the tentacles gave it a thumbs down. I don’t know how.` },
+    },
+
     beach: {
-      jungle: way('Into the jungle. It’s dark, it’s damp, and it’s full of things with opinions. I can’t wait.', { talk: '“COMING, READY OR NOT!” I shouted. Something said “not”.' }),
-      wreck: way('There’s something sticking up further along the shore. It looks like a ship’s ribs. I can hear singing. Or somebody’s stuck in a door.', { talk: '“Hellooo!” I called. “FIGARO!” said somebody.' }),
+      isle: way('The path off the beach. The whole island’s up there, and it’s full of things with opinions. I can’t wait.', { talk: '“COMING, READY OR NOT!” I shouted. Something said “not”.' }),
       ship: { look: 'The Definitely Fine, looking fine. Definitely.', use: 'Not yet. I came here to find out about a curse, and I’m not leaving till I’ve been rude to it.', talk: '“Stay,” I told her. You’ve got to be firm with a boat.' },
       sign: { look: '“Isle of Second Thoughts. Welcome. Or is it?” Yes! I think. Oh, that’s clever.', use: 'I straightened it. Then I wondered if it was better before.', talk: '“Well, is it or isn’t it?” I said. It wouldn’t be drawn.', charcoal: 'I added “YES IT IS. T. B.” Somebody had to.' },
       mungo: { look: 'Mungo’s building a sandcastle. His tongue’s sticking out. It’s the happiest I’ve ever seen anybody.', use: '@mungo Not now, Captain. It’s a delicate bit.',
@@ -28,7 +42,7 @@ export default ({ d, fx, set, named, chat, way, cycle }) => {
     },
 
     jungle: {
-      beach: way('Back to the beach.', { talk: 'I waved at the beach. It waved back. It’s got waves.' }),
+      isle: way('Back out to the rest of the island.', { talk: '“Don’t go anywhere,” I told the paths. They’re the sort that might.' }),
       village: path('village', () => d.signed ? 'The left-hand path. It goes to a village. I can hear teacups, and bickering.' : 'A path. It starts off well, and then it seems to lose heart.', '“Are you sure?” I asked the path. I shouldn’t have. You could see it wondering.'),
       spring: path('spring', () => d.signed ? 'The middle path. There’s blue light down there, and something splashing.' : 'Another path. It goes ten feet, and stops to think.', '“What’s down there?” I asked. It said “drip”.'),
       temple: path('temple', () => d.signed ? 'The right-hand path. There’s a temple at the end. It looks old, and cross, and open.' : 'A path that looks as if it used to go somewhere important.', 'I told it I believed in it. Everybody needs to hear that.'),
@@ -41,7 +55,7 @@ export default ({ d, fx, set, named, chat, way, cycle }) => {
     },
 
     village: {
-      jungle: way('Back to the crossroads.', { talk: '“Back in a minute,” I told everyone. They’ve all got time.' }),
+      isle: way('Back out to the rest of the island.', { talk: '“Back in a minute,” I told everyone. They’ve all got time.' }),
       huts: { look: 'Empty huts. Everybody died ages ago, and then couldn’t decide whether to leave.', use: 'I knocked. “Come in,” said a voice. “Or don’t,” it said. I didn’t.', talk: '“Anyone home?” “We’re not sure,” said the hut.' },
       grave: { look: '“Here lies P. Perhaps (unconfirmed).” He’s left room underneath, in case he changes his mind.', use: 'I left a flower. Then I took it back and gave it to him in person.', talk: '“Sorry for your loss,” I told the ghost. “Is it?” he said. “I hadn’t decided.”' },
       edith: { look: 'A ghost called Edith. She’s holding a milk jug as if it’s a cutlass.', use: 'My hand went right through. She said “do you mind”. I think I do, a bit.', talk: () => tea(), any: i => `@edith Is ${i} milk? Then I can’t see how it helps.` },
@@ -53,7 +67,7 @@ export default ({ d, fx, set, named, chat, way, cycle }) => {
 
     spring: {
       volcano: way('Steps cut in the rock, going up. It’s warm up there. And somebody’s muttering.', { talk: '“Anyone up there?” I called. “POSSIBLY,” said the mountain.' }),
-      jungle: way('Back out to the jungle.', { talk: '“Bye!” I said. “DON’T GO,” said the cave. “Oh, all right,” it said.' }),
+      isle: way('Back out to the daylight.', { talk: '“Bye!” I said. “DON’T GO,” said the cave. “Oh, all right,” it said.' }),
       inscription: { look: ['“Spring of First Thoughts. Say the FIRST thing in your head. The Face does not like to be kept waiting.”', 'First thing. Got it. I’ve been training for this my whole life.'], use: 'I ran my finger along the letters. I’ve no idea why people do that.', talk: 'I read it out loud. “Louder,” said the cave. I think it’s lonely.' },
       echo: { look: 'A small dark hole. It’s where the echo lives.', use: 'I put my hand in. Something shook it.', talk: () => d.ariaAsked && !d.aria ? ['“Do you know a man called Roberto? He sings.”', '@echo Know him? I’ve got him stuck in my HEAD. He came in here to practise. I had to do all his repeats.', '“How does the last line go?”', '@echo “O mia cara, o mia bella, o mia…” SPAGHETTI.', '“SPAGHETTI?”', '@echo Spaghetti. I had second thoughts about it too. But that’s what he sang.', set('aria'), 'Spaghetti. I’ll remember that. I’ll probably never think about anything else.'] : echoes(), sealwax: '@echo Ooh, is that for my ears?', barry: ['@barry I’m just a coconut, love.', '@echo Are you, though?'], any: i => `I posted ${i} in the hole. It was posted back, with a note: “No thanks.”` },
       face: { look: () => d.face ? 'The Face looks pleased. I think. It’s rock. It’s about a millimetre different.' : 'A great stone face, with glowing eyes and its mouth shut tight. It looks like somebody who’s about to ask a question.', use: 'I tickled its chin. A bat fell out of its nose.', talk: () => d.face ? cheer() : ['@face I AM THE FACE. ANSWER QUICKLY. FIRST THOUGHTS ONLY. IF YOU STOP TO THINK, YOU GET NOTHING.', quiz(0)], empty: () => d.face ? fill() : 'It’s not pouring. It’s waiting for something. I think it wants a chat.', any: i => `@face I DID NOT ASK FOR ${i.toUpperCase()}.` },
@@ -61,7 +75,7 @@ export default ({ d, fx, set, named, chat, way, cycle }) => {
     },
 
     temple: {
-      jungle: way('Out to the jungle.', { talk: 'I said “fresh air!” in a wistful voice.' }),
+      isle: way('Back out to the island.', { talk: 'I said “fresh air!” in a wistful voice.' }),
       waiter: { look: 'A skeleton, waiting his turn. He’s holding ticket number four. He must have nodded off when they called it.', use: 'I shook him. He sort of rattled. I put the bits back in nearly the right order.', talk: '“Been waiting long?” I asked. His jaw dropped. I put it back.', ticket: 'Six comes after him. I did check. He didn’t object.', any: i => `I gave him ${i} to hold. He’s ever so patient. Then I took it back.`, nut: true },
       box: { look: 'The suggestions box. It’s full to the brim. The top one says “MORE CHAIRS”.', use: 'I wrote “be nicer” and popped it in. I heard a shredder.', talk: '“I suggest you tell me about the curse,” I told it. It doesn’t do verbal.', nut: true },
       serving: { look: () => d.served ? '“Now serving: 6.” That’s ME!' : '“Now serving: 5.” It’s got cobwebs on it. I think five’s been five for a while.', use: 'I can’t reach. If I could, I’d have been six a long time ago.', talk: '“Six!” I said, hopefully.', nut: true },
@@ -114,7 +128,7 @@ export default ({ d, fx, set, named, chat, way, cycle }) => {
 
   Object.assign(rooms, {
     wreck: {
-      beach: way('Back along the beach.', { talk: '“COMING, MUNGO!” I shouted. “I’M NOT HIDING,” he shouted back.' }),
+      isle: way('Back along the shore.', { talk: '“COMING, MUNGO!” I shouted. “I’M NOT HIDING,” he shouted back.' }),
       hulk: { look: 'The wreck of La Diva. She was a floating opera house. She went down in the second act. They say the applause was mixed.', use: 'I found a theatre programme. “Tonight: The Shipwreck. An immersive experience.”', talk: '“What happened to you?” I asked. She creaked, in a minor key.' },
       caruso: { look: () => d.caruso ? 'Roberto Crusoe. He’s singing to the crabs. They’re on their fourth encore.' : 'A large man in the remains of a dinner jacket. He’s holding one arm out, as though he’s waiting for the end of a song.', use: '@caruso Careful! The voice! It is connected to everything!',
         talk: () => d.caruso ? cycle('@caruso SPA-GHEEEEE-TTIIIIII! You see? It gives you the shivers, no?', '@caruso I could be rescued, yes. But the crabs, they have season tickets.')() : d.aria ? { ask: [['“O mia bella, o mia… MACARONI!”', '@caruso Macaroni? MACARONI? Do I look like a man who sings about MACARONI?', true], ['“O mia bella, o mia… SPAGHETTI!”', aria, true], ['“O mia bella, o mia… UMBRELLA!”', '@caruso It is not raining in the scene. Think, signorina!', true]] } : chat(() => [
@@ -127,7 +141,7 @@ export default ({ d, fx, set, named, chat, way, cycle }) => {
     },
 
     volcano: {
-      spring: way('Back down to the spring, where it’s cool and blue.', { talk: '“I’ll leave you to think,” I said. “OH, DON’T,” said the mountain.' }),
+      isle: way('Back down the mountain, where it’s cooler and quieter.', { talk: '“I’ll leave you to think,” I said. “OH, DON’T,” said the mountain.' }),
       volcano: { look: () => d.simmer ? 'Mount Maybe, at a gentle simmer. It looks like a mountain in a hot bath.' : 'A volcano with a face, looking at its own lava as if it’s left something in there.', use: () => d.simmer ? 'I held my hands out. Lovely. All it needs is a crumpet.' : 'I dipped a toe in. It’s lava, but it’s tepid. I’ve had hotter soup. I’ve had hotter soup from NELL.',
         talk: () => d.simmer ? cycle('@volcano I FEEL SO MUCH BETTER. I MIGHT TAKE UP POTTERY.', '@volcano SIMMERING. IT WAS THERE ALL ALONG. BETWEEN THE TWO OTHER THINGS.')() : chat(() => [
           ['Are you going to erupt?', ['@volcano I AM GOING TO. I THINK. I WAS ABOUT TO, IN 1540. THEN I THOUGHT, “WHAT ABOUT THE BIRDS?”', '@volcano THEN I THOUGHT, “WHAT ABOUT ME?” THEN IT WAS 1700.']],
@@ -160,6 +174,7 @@ export default ({ d, fx, set, named, chat, way, cycle }) => {
       wreck: ['Somebody’s had a worse landing than me! I feel a lot better.', '@caruso “O mia cara, o mia bella, o mia…”', 'Go on.', '@caruso …I CANNOT.'], volcano: ['A volcano! An actual VOLCANO! It’s… is it muttering?', '@volcano SHALL I? NO. WELL. NO.'],
       ghostship: ['I’m on a ghost ship! It’s cold, it’s spooky, and there’s nowhere to put your sandwich.', '@percival Straight ahead, my dear! Nothing between us and Gristle Rock!', '@kraken OW.', '@percival Ah.'],
       beach: ['The Isle of Second Thoughts! I claim this island! Actually, no, I don’t. Actually, yes, I DO.', '@mungo I think it’s the air, Captain.', 'P. Perhaps said to come, so he must be somewhere past that jungle. You lot have a nice sit down. I’ll go and be brave.'],
+      isle: () => d.signed ? null : ['It’s ENORMOUS! There’s a volcano, and a temple, and… hang on. Half the paths have gone.', 'They were there a second ago. I think they’re shy.'],
       jungle: ['Three paths! And a signpost with no sign. That’s not ideal.'], village: ['It’s a village! It’s a bit see-through. Oh. They’re GHOSTS.', '@edith Milk first!', '@edmund Milk SECOND!', 'They’re ghosts who make TEA.'], spring: ['Ooh. It’s all blue, and it drips. It’s like being inside a sneeze.'],
       temple: ['An ancient temple! It’s dark, it’s mysterious, and it’s got a… queue.'],
     }, pairs: {

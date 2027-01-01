@@ -3,6 +3,7 @@
 import { buildJetty } from './jetty.js';
 import { buildSquare, buildTavern, buildBakery, buildShipyard, buildDeck } from './town.js';
 import { buildLighthouse, buildMuseum, buildCellar, buildWreck, buildVolcano, buildGhostship, buildLaundry, buildTreasury, buildGarden } from './extras.js';
+import { buildCove, buildIsle } from './maps.js';
 import { buildBeach, buildJungle, buildVillage, buildSpring, buildTemple } from './isle.js';
 import { buildLanding, buildBrig, buildHall, buildGalley, buildOffice, buildChamber, buildRoof } from './rock.js';
 
@@ -16,6 +17,7 @@ export const GAME = {
     lighthouse: { name: 'The lighthouse', build: buildLighthouse }, museum: { name: 'The Museum of Piracy', build: buildMuseum }, cellar: { name: 'The tavern cellar', build: buildCellar },
     wreck: { name: 'The wreck', build: buildWreck }, volcano: { name: 'Mount Maybe', build: buildVolcano }, ghostship: { name: 'Aboard the Maybe', build: buildGhostship },
     laundry: { name: 'The laundry', build: buildLaundry }, treasury: { name: 'The treasury', build: buildTreasury }, garden: { name: 'The kitchen garden', build: buildGarden },
+    cove: { name: 'Coconut Cove', build: buildCove }, isle: { name: 'The Isle of Second Thoughts', build: buildIsle }, // the islands from above
   },
   start: { room: 'jetty', x: -5, z: .7, heading: .4 }, // heading 0 faces the camera, Math.PI the back wall
 };

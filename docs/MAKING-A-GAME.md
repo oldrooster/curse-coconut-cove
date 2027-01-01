@@ -91,6 +91,17 @@ Then in its act in `src/story/`, under the room and the same id:
 An answer is a line, a list, `{ go: exit }`, a conversation, or a function returning one of those. In a list, lines are said in turn, functions among them run when their turn comes and may return more lines, and a line starting `@nell ` is another voice (listed in `VOICES`).
 A key named after an item is what happens when that item is used on it. `any` is for all the other items. `tap` replaces `look` for a plain click.
 
+## An island map
+
+`src/maps.js`. `island(HW, look, { ways, land, hills })` makes the ground and sea: `ways` are the paths she can walk, as lists of `[x, z]`, `land` the blobs that melt into one island, `hills` what stands up on it. Then:
+
+    house(-3.9, -.3, { wall: '#c98a5a' });                                     // models stand on the ground by themselves
+    place('bakery', 'Bakery', 'cove', [-3.9, -.3], [-3.5, .8], [1.2, 1.8, 1]); // room, name, the exit there she comes in by, where it is, where she stands (on a path), its size
+    thing('goat', 'Goat', [1.3, -2.4], [1.1, -1.7], [.9, 1, .9]);              // something to click that isn't a way out
+    I.named('Bakery', -4.6, 1.2);                                              // a name board. Put these before `trees`, which keep clear of them
+
+In the room itself, `P.side('cove', 'Out to the island', -1, 'bakery')` leads back. A place with `near(state)` makes her stop somewhere else on the way, which is how the Isle's paths lose heart.
+
 ## Conversations
 
     talk: chat(() => [

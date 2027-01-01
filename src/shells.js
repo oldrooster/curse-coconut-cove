@@ -76,7 +76,7 @@ export function createInside(HW, { tint = '#6a4a34', holes = [], light = ['#ffc8
 }
 
 // Palms, bushes, mooring posts and lanterns, for any kind of place
-function greenery(S) {
+export function greenery(S) {
   const { k, M } = S;
 
   const leafM = std('#d2ffd8', { map: T.frond(), alphaTest: .3, side: THREE.DoubleSide, roughness: .7 });

@@ -17,12 +17,12 @@ export function bloomers(S, x, y, z, s = 1) {
 }
 
 export function buildSquare() {
-  const S = createShore(12, { ground: 'cobbles', land: true }), P = furnish(S), { k, M, hs, lantern, palm, bush, block, shade, plaque } = P;
+  const S = createShore(12, { ground: 'cobbles' }), P = furnish(S), { k, M, hs, lantern, palm, bush, block, shade, plaque } = P;
   P.facade({ x0: -8.4, x1: -3.3, h: 3.5, tint: ['#c98a5a', '#bd7c4e', '#d0966a'], doors: [[-4.6]], panes: [[-6.9, 1.75, 1.5, 1.1]], roof: '#7a3340' });
   P.facade({ x0: .9, x1: 6.1, h: 3.9, tint: ['#4d5f9a', '#43548c', '#5a6ca6'], doors: [[2.6, 1.4]], panes: [[4.6, 1.8, 1.1, 1.1], [1.6, 3.4, .5, .6], [3.9, 3.4, .5, .6]], roof: '#3d5a4a' });
   plaque(2.3, .5, [['Crumb’s Bakery', .4]], -6.4, 2.78, -2.55, .03, { board: '#e8d7ae', ink: '#7a2d1b' }); plaque(2.7, .56, [['The Soggy Biscuit', .42]], 3.9, 2.88, -2.5, -.025, { board: '#6d2f2a' });
   P.back('bakery', 'Bakery', -4.6, 'square', { dx: -.1 }); P.back('tavern', 'The Soggy Biscuit', 2.6, 'square');
-  P.side('jetty', 'Down to the jetty', -1, 'gate'); P.side('shipyard', 'Shipyard', 1, 'square');
+  P.side('cove', 'Out to the island', -1, 'square');
   lantern(-3.15, 2.5, -2.35, 2.5, 6); lantern(1.05, 2.6, -2.35, 7, 6); lantern(6.3, 2.5, -2.35, 5, 5); for (const x of [-3.15, 1.05, 6.3]) k.tube(M.iron, [[x, 2.85, -2.85], [x, 2.95, -2.6], [x, 2.7, -2.35]], .016, 10);
   // Washing line
   k.tube(M.rope, [[-3.35, 3.5, -2.6], [-1.2, 3.1, -2.6], [.95, 3.5, -2.6]], .016, 20); const wash = bloomers(P, -2.5, 3.2, -2.58, .95); for (const [x, c] of [[-.35, '#8fb3a0'], [.2, '#c98a5a']]) k.box(P.std(c), .28, .5, .03, x, 2.7, -2.6, .01, 0, 0, .04);
@@ -87,7 +87,7 @@ export function shipModel(P, x, y, z, s, ry = 0) {
 
 export function buildShipyard() {
   const S = createShore(8.4), P = furnish(S), { k, M, hs, lantern, palm, pile, block } = P;
-  P.side('square', 'Back to the square', -1, 'shipyard'); P.side('lighthouse', 'Path to the lighthouse', 1, 'shipyard'); const ship = shipModel(P, 3.6, SEA + 1.05, -4.9, 1.15, .06); ship.sail.visible = false;
+  P.side('cove', 'Out to the island', -1, 'shipyard'); const ship = shipModel(P, 3.6, SEA + 1.05, -4.9, 1.15, .06); ship.sail.visible = false;
   hs('ship', 'The Definitely Fine', [3.6, 1.6, -4.2], [6.4, 4.2, .6], [2.6, -1.6], { face: Math.PI, glow: [.2, 7.3, SEA + .1, 5.4, -6.4, -3.6] });
   const name = P.board(1.7, .28, [['Definitely Fine', .25]], 4, .98, -3.84, .02, { board: '#b55a27' }); name.rotation.x = -.35;
   k.box(M.oak, .7, .06, 1.9, 1.5, .3, -3.5, .02, .16); hs('gangplank', 'Gangplank', [1.5, .5, -3.2], [1, .8, 1.5], [1.5, -1.5], { small: true, face: Math.PI, glow: [1.1, 1.9, .05, .8, -4.5, -2.5] });

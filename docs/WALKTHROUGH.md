@@ -3,6 +3,8 @@
 Spoils everything. The gear's **What now?** gives a gentler nudge. Much of this can be done in another order.
 To *use* something, hold it and pick the hand. "Herring → pelican" means drag the herring out of the satchel onto the pelican.
 
+**Getting about.** Leaving a place by its Island sign takes you to the island map. Click a place there and Tilly walks to it.
+
 ## Act One: Coconut Cove
 
 **Getting ashore.** Talk to the harbourmaster. Use the barrel for a herring. Herring → pelican, which drops the stamp. Stamp → harbourmaster. Permit → gate.
@@ -27,15 +29,15 @@ Give everything to Madge, then use the gangplank.
 
 ## Act Two: the Isle of Second Thoughts
 
-**The signpost.** Use the campfire for charcoal. Use Barry to pick him up. In the jungle, Barry → mango. Mango → Mungo's sandcastle, for a blank signboard. Charcoal + signboard, in the satchel. Sign → post.
+**The signpost.** Use the campfire for charcoal. Use Barry to pick him up. At the crossroads, Barry → mango. Mango → Mungo's sandcastle, for a blank signboard. Charcoal + signboard, in the satchel. Sign → post. Now every path on the map is open.
 
 **First Thoughts.** At the spring, talk to the Face and always give the first thing that comes into her head: Tilly, lint, Barry, a pirate. Empty bottle → pool. The water does three jobs:
 
 - → teapot in the village, for ticket number 6 (ticket → Miss Quill at the temple, for Form 12b)
 - → Captain Perhaps, once you have Form 12b, which he signs
-- → Mount Maybe, up the steps from the spring, which starts to simmer
+- → Mount Maybe, on the map or up the steps from the spring, which starts to simmer
 
-**The seal.** Talk to Roberto at the wreck, along the beach. Ask the Echo in the spring cave for his last word. Tell him "spaghetti", and he gives you purple wax. Wax → Mount Maybe.
+**The seal.** Talk to Roberto at the wreck. Ask the Echo in the spring cave for his last word. Tell him "spaghetti", and he gives you purple wax. Wax → Mount Maybe.
 
 **The Bargain.** Sealed form → Miss Quill. Once you are a coconut, talk to her and object to the name.
 

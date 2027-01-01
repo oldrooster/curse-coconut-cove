@@ -2,7 +2,7 @@
 
 Tilly Bilgewater wants to be a pirate. Captain Blackgristle wants everyone who annoys him to be a coconut. One of them is going to be disappointed.
 
-A 3D point-and-click pirate comedy, and a fond homage to the pirate adventure games of the 1990s. Three acts on three islands, twenty-seven places to explore, and about forty people, ghosts, plants and coconuts to talk to.
+A 3D point-and-click pirate comedy, and a fond homage to the pirate adventure games of the 1990s. Three acts on three islands, twenty-seven places to explore, island maps to walk about on, and about forty people, ghosts, plants and coconuts to talk to.
 Built with [three.js](https://threejs.org), with no build step. **[Play it](https://oldrooster.github.io/curse-coconut-cove/)**
 
     npm start     # then open http://localhost:5173
@@ -29,6 +29,7 @@ Built with [three.js](https://threejs.org), with no build step. **[Play it](http
 | `src/story/act1.js`, `act2.js`, `act3.js` | Every line, reaction, puzzle and hint, an act to a file |
 | `src/story.js` | The items, the voices, and what runs the acts |
 | `src/jetty.js`, `town.js`, `isle.js`, `rock.js`, `extras.js` | The rooms |
+| `src/maps.js` | The islands from above |
 | `src/people.js`, `src/props.js` | Building blocks for rooms: people, coconuts, pelicans, signs, tables, barrels, exits |
 | `src/stage.js`, `src/shells.js` | What every room shares: walls, materials, doorways, candles, dust. Shells for the waterfront and for caves |
 | `src/characters.js` | Tilly (walks by arithmetic, no animation files) |

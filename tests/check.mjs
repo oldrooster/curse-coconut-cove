@@ -11,7 +11,7 @@ async function rules() {
     for (const [id, r] of Object.entries(game.rooms)) {
       const near = Object.values(r.exits)[0] ?? { x: 0 }, from = id === GAME.start.room ? GAME.start : { x: near.x, z: -1.5 }, seen = new Set();
       for (const { userData: h } of (game.enter(id), r.hot)) {
-        const at = `${id}/${h.id}`, to = { x: h.stand[0], z: h.stand[1] };
+        const at = `${id}/${h.id}`, [x, z] = h.near?.(game.world()) ?? h.stand, to = { x, z };
         if (seen.has(h.id)) bad.push(`${at}: two objects share this id`); seen.add(h.id);
         if (!r.nav.free(to.x, to.z)) bad.push(`${at}: its stand spot is inside furniture or outside the room`);
         else { const p = r.nav.path(from, to).at(-1); if (!p || Math.hypot(p.x - to.x, p.z - to.z) > .01) bad.push(`${at}: she can't walk there`); }
@@ -99,7 +99,7 @@ async function muddle(seed) {
       let room = 'jetty', at = '', quit = false, wait = null, lines = 0; const nothing = new Proxy({}, { get: (_, k) => k === 'id' ? room : () => {} }), fx = new Proxy({}, { get: (_, k) => k === 'room' ? () => nothing : k === 'go' ? (to => { if (!game.rooms[to]) bad.add(`${at}: goes to ${to}`); room = to; }) : k === 'say' ? run : k === 'card' ? ((n, alt, then) => { wait = then; }) : () => {} });
       let story = createStory(fx);
       function run(r) { const q = [r]; while (q.length) { if (rnd() < .012) { quit = true; return; } const l = q.shift(); if (l === undefined || l === null || l === '') continue; if (typeof l === 'function') { const was = room, v = l(); if (room !== was) { run(story.arrive(room)); return; } q.unshift(v); } else if (Array.isArray(l)) q.unshift(...l); else if (l.ask) { const list = (typeof l.ask === 'function' ? l.ask() : l.ask).filter(Boolean); if (!list.length || list.length > 7) bad.add(`${at}: ${list.length} things to say`); const good = list.filter(x => words.some(w => new RegExp(w).test(x[0]))), c = good.length && rnd() < .5 ? any(good) : any(list); if (!c) return; q.unshift(c[1], ...(c[2] || l.once ? [] : [l])); if (++lines > 400) return; } else if (l.go) { const e = game.rooms[room].exits[l.go]; if (!e) { bad.add(`${at}: no exit ${l.go}`); return; } room = e.to; run(story.arrive(room)); return; } else { if (typeof l !== 'string') bad.add(`${at}: said ${JSON.stringify(l)}`); else { const w = l.match(/^@(\w+) /)?.[1]; if (w && !VOICES[w] || /undefined|\[object|NaN|=>/.test(l) || /^@(?!\w+ )/.test(l)) bad.add(`${at}: “${l}”`); } } if (wait) { const w = wait; wait = null; w(); } } }
-      let i = 0; for (; i < 40000 && !story.over(); i++) {
+      let i = 0; for (; i < 100000 && !story.over(); i++) {
         if (quit) { const s = JSON.parse(JSON.stringify(story.state())); quit = false; wait = null; story = createStory(fx); story.restore(s); run(story.arrive(room)); continue; }
         lines = 0; const s = story.state(), hot = game.rooms[room].hot.map(h => h.userData).filter(h => !h.when || h.when(s)), h = any(hot), items = story.items(), what = rnd(); if (!hot.length) { bad.add(`${room} is empty`); break; }
         at = `${room}/${h.id}`; if (!story.hint()) bad.add(`no hint in ${room} with ${JSON.stringify(s)}`);

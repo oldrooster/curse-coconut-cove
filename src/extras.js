@@ -13,7 +13,7 @@ const { rnd } = T, soft = (S, a, b, i = 1.2) => { S.scene.add(new THREE.Hemisphe
 
 /* ---------- Act One ---------- */
 export function buildLighthouse() {
-  const S = createInside(6.6, { tint: '#b8b0a4', side: '#a09a98', light: ['#c8d4ff', '#4a3a5a', 1.1] }), P = furnish(S), { k, M, hs, block } = P; P.side('shipyard', 'Down to the shipyard', -1, 'lighthouse');
+  const S = createInside(6.6, { tint: '#b8b0a4', side: '#a09a98', light: ['#c8d4ff', '#4a3a5a', 1.1] }), P = furnish(S), { k, M, hs, block } = P; P.side('cove', 'Down the hill', -1, 'lighthouse');
   for (const x of [-3.6, 4.6]) P.pane(x, 2.6, BACK + .05, 1.1, 1.5, ['#4f6fd0', '#1a1c4a']);
   // The great lamp: no oil in it, and a hole where the lens should be
   const X = .9; k.cyl(M.iron, .75, .95, .5, X, .25, -2.1); k.cyl(M.brass, .5, .62, .9, X, .9, -2.1); k.cyl(M.iron, .8, .8, .08, X, 1.38, -2.1); for (let i = 0; i < 6; i++) k.cyl(M.brass, .03, .03, 1.5, X + Math.cos(i * 1.047 + .5) * .7, 2.15, -2.1 + Math.sin(i * 1.047 + .5) * .7); k.cyl(M.iron, .2, .85, .5, X, 3.15, -2.1); k.ball(M.brass, .14, X, 3.5, -2.1); k.cyl(M.brass, .06, .1, .5, X, 1.65, -2.1); k.add(M.brass, new THREE.TorusGeometry(.52, .06, 10, 36), X, 2.2, -1.42); block(X - 1, X + 1, -3, -1.3); P.shade(X, -1.9, 2.8, 2);
@@ -56,7 +56,7 @@ export function buildCellar() {
 
 /* ---------- Act Two ---------- */
 export function buildWreck() {
-  const S = createShore(7.8, { sky: 'dusk', ground: 'sand', across: 26 }), P = furnish(S), { k, M, hs, palm, bush, block } = P; P.side('beach', 'Back to the beach', 1, 'wreck');
+  const S = createShore(7.8, { sky: 'dusk', ground: 'sand', across: 26 }), P = furnish(S), { k, M, hs, palm, bush, block } = P; P.side('isle', 'Out to the island', 1, 'wreck');
   // Half a ship, and its ribs
   k.at(-3.2, 0, -3.6, .12, () => { for (let i = 0; i < 8; i++) k.tube(M.oak, [[-2.6 + i * .78, -.1, .8], [-2.7 + i * .78, 1.2 + Math.sin(i * .5) * .5, 1], [-2.75 + i * .78, 2.3 + Math.sin(i * .5) * .8 - (i % 3) * .3, .5]], .08, 14); for (let r = 0; r < 4; r++) k.box(M.dark, 6 - r * .9, .3, .07, -.1 - r * .3, .15 + r * .42, .98 + r * .03, .02, 0, 0, .02); k.cyl(M.oak, .1, .14, 4.6, .9, 2, 0, 0, 0, -.4); k.add(P.cream, new THREE.PlaneGeometry(1.5, 1.4, 6, 2), 2, 2.9, .1, 0, 0, -.35); }, 0, -.05); P.board(1.7, .34, [['La Diva', .28]], -3.4, 1, -2.35, .04, { board: '#4a2f5a' }); block(-6.2, -.9, -3.2, -2.2); hs('hulk', 'Wreck of La Diva', [-3.4, 1.4, -2.6], [5.4, 2.9, .8], [-3.2, -1.3], { glow: [-6.6, -.2, .03, 4, -4.4, -2.2] });
   P.who({ id: 'caruso', name: 'Roberto Crusoe', x: 1, z: -1.95, coat: '#2a2430', shirt: '#f0e8d8', legs: '#6a5a4a', hair: '#3a2214', style: 'curly', beard: 1.1, tash: 1.6, belly: .1, wide: 1.25, tails: true, arms: 'up', boot: '#c9a080', h: 1.03 }, { side: -1 });
@@ -67,7 +67,7 @@ export function buildWreck() {
 }
 
 export function buildVolcano() {
-  const S = createShore(7, { sky: 'dusk', ground: 'ash', land: true, across: 20 }), P = furnish(S), { k, M, hs, block } = P, basalt = P.std('#5a4a58', { map: M.stone.map, roughness: 1, grain: .5 }), lava = P.std('#ff7a2a', { emissive: '#ff4a10', emissiveIntensity: .25, roughness: .6 }); P.side('spring', 'Back down to the spring', -1, 'volcano');
+  const S = createShore(7, { sky: 'dusk', ground: 'ash', across: 20 }), P = furnish(S), { k, M, hs, block } = P, basalt = P.std('#5a4a58', { map: M.stone.map, roughness: 1, grain: .5 }), lava = P.std('#ff7a2a', { emissive: '#ff4a10', emissiveIntensity: .25, roughness: .6 }); P.side('isle', 'Back down the mountain', -1, 'volcano');
   const X = 1; for (let i = 0; i < 20; i++) { const a = i / 20 * 6.283; P.rock(X + Math.cos(a) * 2.5, .15, -3.3 + Math.sin(a) * 1.3, .55, .9, basalt); } const pool = new THREE.Mesh(new THREE.CircleGeometry(2.4, 40).rotateX(-Math.PI / 2).scale(1, 1, .52), lava); pool.position.set(X, .4, -3.3); S.scene.add(pool); for (const [x, z, s, y] of [[-3.8, -4.4, 1.7, .9], [5.4, -4.6, 2, .9], [X, -7.2, 2.6, 1], [-6.4, -3.8, 1.4, 1], [7.4, -3.2, 1.5, 1]]) P.rock(x, 0, z, s, y, basalt);
   P.rock(X, .9, -5.9, 1.5, 1.25, basalt); for (const s of [-1, 1]) k.ball(basalt, .34, X + s * .75, 2.34, -4.95, 0, 0, s * .25, 1.5, .5, .7); k.ball(basalt, .28, X, 1.72, -4.55, 0, 0, 0, .8, 1, 1);
   const eyes = [-1, 1].map(s => { const e = new THREE.Mesh(new THREE.SphereGeometry(.26, 18, 12).scale(1.3, .8, .6), P.std('#ffb040', { emissive: '#ff8a20', emissiveIntensity: 1.2 })); e.position.set(X + s * .72, 2, -4.9); S.scene.add(e); return e; }); const mouth = new THREE.Mesh(new THREE.SphereGeometry(.34, 18, 10).scale(1.7, .4, .5), lava); mouth.position.set(X, 1.35, -4.75); S.scene.add(mouth);

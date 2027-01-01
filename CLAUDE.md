@@ -1,6 +1,6 @@
 # Curse of Coconut Cove
 
-A 3D point-and-click pirate comedy in three.js: three acts on three islands, twenty-seven rooms. Plain ES modules, **no build step**:
+A 3D point-and-click pirate comedy in three.js: three acts on three islands, twenty-seven rooms, and a walkable map of each of the first two islands. Plain ES modules, **no build step**:
 what is in the repo is what runs.
 Player-facing summary in `README.md`, who's who and what happens in `docs/STORY.md`, the solution in `docs/WALKTHROUGH.md`.
 
@@ -27,6 +27,7 @@ Before pushing: `npm test`, and look at `npm run shots` if anything visual chang
 | Every word, puzzle step and hint | `src/story/act1.js`, `act2.js`, `act3.js` |
 | Items, voices, how replies and conversations work | `src/story.js` |
 | A room's furniture, lights, clickable objects, and who is in it | `src/jetty.js`, `town.js` (Act One), `isle.js` (Two), `rock.js` (Three), `extras.js` (the outlying places of all three) |
+| The islands seen from above, which she walks between places | `src/maps.js` |
 | People, coconuts and pelicans; furniture, signs and exits | `src/people.js`, `src/props.js` |
 | The solution the tests play | `tests/solution.mjs` |
 | What all rooms share: walls, doors, materials, candles, dust | `src/stage.js`; `src/shells.js` for the waterfront (sky, sea, palms, lanterns) and caves |
@@ -48,6 +49,7 @@ Decided with the project's owner, or carried over from Blackwood Manor. Keep to 
 - A homage to the Monkey Island games: whimsical, colourful, silly, moonlit Caribbean. Borrow the mood, never their characters, names, lines or pictures.
 - The hero, Tilly Bilgewater, wants to be a pirate. The evil pirate, Captain Blackgristle, is the one she has to defeat. Each act has its own island.
 - The camera barely moves: a slow slide along the room, never past its ends.
+- Places out of doors are joined by an island map, seen from above, with a small Tilly walking the paths. Indoors, doors lead straight from room to room.
 - Click or tap looks at a thing (or goes through an open way out). Holding opens the verb coin: look, talk, use.
 - The satchel is top left, and never opens by itself. Items you pick up fly into it. Drag one out to use it, and
   the satchel closes as it leaves the box.
@@ -62,6 +64,7 @@ Decided with the project's owner, or carried over from Blackwood Manor. Keep to 
 
 - three.js is pinned in the import map in `index.html` and in `package.json`. Change both together.
 - `k.flush(scene)` merges everything placed with the kit. Shapes added to `k` afterwards never appear.
+- A map is a room with `view`, `scale`, `height` and its own `nav`. Anything new in `main.js` that assumes flat ground or the usual camera must allow for them.
 - At most 16 clickable things in a room: `glow.js` has room for no more.
 - Objects are merged into big meshes, so the glow finds them by position: each hotspot's `glow` box
   (`[x0, x1, y0, y1, z0, z1]`, or its click box if there is none) says which surfaces light up.

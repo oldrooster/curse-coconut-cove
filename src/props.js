@@ -28,7 +28,7 @@ export function furnish(S) {
   // Ways out. back: through the back wall at x. side: off the end, -1 left or 1 right
   const back = (id, name, x, arrive, o = {}) => { exits[id] = { x, to: id, arrive, ...o.exit }; hs(id, name, [x, 1.45, BACK + .1], [1.6, 2.9, .5], [x + (o.dx ?? 0), -1.3], { face: AWAY, glow: [x - 1.05, x + 1.05, .03, 3.6, BACK - .8, BACK + .45], ...o }); };
   // A way off the edge, with a little arrow sign beside it. sign: false leaves that out
-  const SIGNS = { shipyard: 'Shipyard', tavern: 'Tavern', beach: 'Beach', spring: 'Spring', brig: 'Brig', office: 'Office', galley: 'Galley', jungle: 'Jungle', wreck: 'Shore', volcano: 'Up', hall: 'Hall', laundry: 'Laundry', garden: 'Garden', treasury: 'Treasury', chamber: 'Down', jetty: 'Jetty', cellar: 'Cellar', square: 'Square', lighthouse: 'Lighthouse' };
+  const SIGNS = { cove: 'Island', isle: 'Island', tavern: 'Tavern', brig: 'Brig', office: 'Office', galley: 'Galley', volcano: 'Up', hall: 'Hall', laundry: 'Laundry', garden: 'Garden', treasury: 'Treasury', chamber: 'Down', cellar: 'Cellar' };
   const arrow = (text, s) => {
     const x = s * (HW - .95), z = -1.7, w = .36 + text.length * .125, y = 1.5, t = rnd(-.06, .06); k.cyl(M.dark, .04, .055, y + .28, x, (y + .28) / 2, z - .06, 0, 0, t * .6); k.box(M.dark, w + .07, .41, .04, x, y - .205, z, .012, 0, 0, t); board(w, .35, [[text, .29]], x, y, z + .026, t, { board: '#e0c48c', ink: '#3a1c12' });
     k.add(std('#c9a566'), new THREE.CylinderGeometry(.27, .27, .05, 3), x + s * (w / 2 + .08), y + t * s * w * .5, z, Math.PI / 2, s * Math.PI / 2, 0); block(x - .12, x + .12, z - .15, z + .05); shade(x, z, .6, .4);

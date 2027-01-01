@@ -153,7 +153,7 @@ export function buildJetty() {
 
   let gulp = 0, hop = 0, thud = 0, chew = 0, blink = 2;
   return finish({
-    bounds: { x0: -7.9, x1: 7.9, z0: -2.1, z1: 2.7 }, exits: { gate: { x: GX, to: 'square', arrive: 'jetty', path: [[GX, -2], [GX, -3.5]], from: [GX, -3.3], into: [GX - .3, -1.3] } }, foreground: fore,
+    bounds: { x0: -7.9, x1: 7.9, z0: -2.1, z1: 2.7 }, exits: { gate: { x: GX, to: 'cove', arrive: 'jetty', path: [[GX, -2], [GX, -3.5]], from: [GX, -3.3], into: [GX - .3, -1.3] } }, foreground: fore,
     floor: 'wood', sounds: [{ name: 'waves' }],
     hop() { hop = 1; }, feed() { gulp = 2.2; }, stamp() { thud = 1.3; },
     show({ fed, met, stamped, gate: open, won }) { for (const f of folk) f.visible = !!won; nut.visible = !won; if (gulp <= 1.2) handle.visible = !fed; paper.visible = met && !stamped; gate.want = open ? 1 : 0; },

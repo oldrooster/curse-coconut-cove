@@ -12,7 +12,7 @@ Whenever he is named, the lanterns go cold and green and there is a roll of thun
 Tilly gets ashore lawfully, with a permit that says "pirate, pending". To have a ship she needs a gold coin, a sail, an anchor, a lamp and three signatures.
 She leaves with a pair of enormous bloomers for a sail and a crew of Mungo (strong, lives for pie), Dr Pullman (dentist, coconut) and a pelican. Barry, who is just a coconut, rolls aboard too. Becalmed, she says the captain's name on purpose, for the wind.
 
-Places: the jetty, the town square, the Soggy Biscuit and its cellar, Crumb's Bakery, the shipyard, the lighthouse, the Museum of Piracy, and the ship.
+Places, on an island map: the jetty, the town square, the Soggy Biscuit and its cellar, Crumb's Bakery, the shipyard, the lighthouse, the Museum of Piracy, and the ship.
 People: Ambrose Pym the harbourmaster (coconut), Wick who sells lamp oil, Nell, Two-Tooth Teague, Mr and Mrs Crumb and Gerald the sourdough, Madge Plank, Keeper Lumley, Miss Dustworthy, and Maestro Ratconi's orchestra of rats.
 
 ## Act Two: the Isle of Second Thoughts
@@ -21,7 +21,7 @@ Everything here has doubts, paths and volcano included. The Spring of First Thou
 So the curse can be returned, with a notice in his true name, signed by him, his true treasure, and witnesses. He bursts in and makes her a coconut, but gets her name wrong, so the curse is void. Mostly: from then on she goes pop for a few seconds whenever he is named.
 He has her ship and crew. Captain Perhaps, decisive at last, lends his ghost ship, and a Kraken with toothache is in the way.
 
-Places: the beach, the wreck of La Diva, the crossroads, the ghosts' village, the spring, Mount Maybe, the temple, and aboard the Maybe.
+Places, on an island map whose paths vanish until the signpost is mended: the beach, the wreck of La Diva, the crossroads, the ghosts' village, the spring, Mount Maybe, the temple, and aboard the Maybe.
 People: Edith and Edmund, Captain Percival Perhaps, Roberto Crusoe, the Face, the Echo, Miss Quill, Mount Maybe, the Kraken, and Doris, who is a plant.
 
 ## Act Three: Gristle Rock
@@ -39,5 +39,6 @@ People: Nigel the guard (wanted to be a florist), Mrs Slopp, Sid, Mr Ledger, Pol
 - "I'm just a coconut, love." Barry is never anything else.
 - Tilly's book, which is always right, annoyingly.
 - Pies, with lids. Nell's biscuits, which are used as an anchor weight, a dental model and a Kraken's toothache.
+- The goat, which is on every island map and impressed by nothing.
 - The step. Buttons. Moustaches. Spaghetti. There are no monkeys.
 - Everything she hears is useful later: the Kraken says he tickles, and the boasts come round again.
